@@ -1258,7 +1258,7 @@
       border: none;
       border-top: 1px solid var(--border);
       border-radius: 0 !important;
-      padding: 1.1rem 0.35rem;
+      padding: 0 0.35rem 1.1rem 0.35rem;
       color: var(--text);
       font-family: var(--font-serif);
       font-size: 1.05rem;
@@ -1529,6 +1529,16 @@
       line-height: 1.35;
     }
     .unified-editor h1 { font-size: 1.45rem; color: var(--gold); }
+    .unified-editor > h1:first-child {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface);
+      margin: 0 0 0.75rem 0;
+      padding: 0.9rem 0 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .unified-editor > :first-child:not(h1) { margin-top: 0.9rem; }
     .unified-editor h2 { font-size: 1.25rem; }
     .unified-editor h3 { font-size: 1.12rem; color: var(--gold); }
     .unified-editor blockquote {
@@ -2690,12 +2700,12 @@
       </div>
     </div>
 
-    <!-- TAB 4: SAVED ARCHIVE -->
+    <!-- TAB 4: QUIET TIME ARCHIVE -->
     <div id="archiveTab" class="tab-section">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Saved Revelations Archive</h2>
+            <h2>Quiet Time Archive</h2>
             <div class="card-subtitle">Past study entries stored locally in browser storage.</div>
           </div>
           <button type="button" id="clearArchiveBtn" class="btn btn-sm btn-danger-text" style="display:none;" onclick="clearArchive()">Clear All</button>
@@ -6179,6 +6189,9 @@ function openRestoreModal() {
         frag.appendChild(child);
       }
 
+      const firstEl = editor.firstElementChild;
+      const pinnedTitle = (firstEl && firstEl.tagName === 'H1') ? firstEl : null;
+
       let insertedSuccessfully = false;
 
       if (range && editor.contains(range.commonAncestorContainer)) {
@@ -6188,54 +6201,64 @@ function openRestoreModal() {
             block = block.parentNode;
           }
 
-          if (block && block !== editor) {
-            const isBlockEmpty = !block.textContent.trim() || block.innerHTML.trim() === '<br>';
-            if (isBlockEmpty) {
-              editor.replaceChild(frag, block);
-            } else {
-              if (range.startOffset === 0 && range.collapsed) {
-                editor.insertBefore(frag, block);
+          const cursorAtOrBeforePinnedTitle = Boolean(
+            pinnedTitle && (
+              block === pinnedTitle ||
+              pinnedTitle.contains(range.startContainer) ||
+              (range.startContainer === editor && range.startOffset === 0)
+            )
+          );
+
+          if (!cursorAtOrBeforePinnedTitle) {
+            if (block && block !== editor) {
+              const isBlockEmpty = !block.textContent.trim() || block.innerHTML.trim() === '<br>';
+              if (isBlockEmpty) {
+                editor.replaceChild(frag, block);
               } else {
-                const isAtEnd = (range.startContainer === block && range.startOffset === block.childNodes.length) ||
-                                (range.startContainer.nodeType === 3 && range.startOffset === range.startContainer.length && !range.startContainer.nextSibling);
-                
-                if (isAtEnd) {
-                  if (block.nextSibling) {
-                    editor.insertBefore(frag, block.nextSibling);
-                  } else {
-                    editor.appendChild(frag);
-                  }
+                if (range.startOffset === 0 && range.collapsed) {
+                  editor.insertBefore(frag, block);
                 } else {
-                  // Split cleanly at cursor position
-                  const afterRange = document.createRange();
-                  afterRange.setStart(range.startContainer, range.startOffset);
-                  afterRange.setEndAfter(block.lastChild || block);
-                  const afterContent = afterRange.extractContents();
-
-                  if (block.nextSibling) {
-                    editor.insertBefore(frag, block.nextSibling);
-                  } else {
-                    editor.appendChild(frag);
-                  }
-
-                  if (afterContent.textContent.trim().length > 0) {
-                    const continuationP = document.createElement('p');
-                    continuationP.appendChild(afterContent);
-                    const lastInserted = insertedNodes[insertedNodes.length - 1];
-                    if (lastInserted && lastInserted.nextSibling) {
-                      editor.insertBefore(continuationP, lastInserted.nextSibling);
+                  const isAtEnd = (range.startContainer === block && range.startOffset === block.childNodes.length) ||
+                                  (range.startContainer.nodeType === 3 && range.startOffset === range.startContainer.length && !range.startContainer.nextSibling);
+                  
+                  if (isAtEnd) {
+                    if (block.nextSibling) {
+                      editor.insertBefore(frag, block.nextSibling);
                     } else {
-                      editor.appendChild(continuationP);
+                      editor.appendChild(frag);
+                    }
+                  } else {
+                    // Split cleanly at cursor position
+                    const afterRange = document.createRange();
+                    afterRange.setStart(range.startContainer, range.startOffset);
+                    afterRange.setEndAfter(block.lastChild || block);
+                    const afterContent = afterRange.extractContents();
+
+                    if (block.nextSibling) {
+                      editor.insertBefore(frag, block.nextSibling);
+                    } else {
+                      editor.appendChild(frag);
+                    }
+
+                    if (afterContent.textContent.trim().length > 0) {
+                      const continuationP = document.createElement('p');
+                      continuationP.appendChild(afterContent);
+                      const lastInserted = insertedNodes[insertedNodes.length - 1];
+                      if (lastInserted && lastInserted.nextSibling) {
+                        editor.insertBefore(continuationP, lastInserted.nextSibling);
+                      } else {
+                        editor.appendChild(continuationP);
+                      }
                     }
                   }
                 }
               }
+            } else {
+              range.deleteContents();
+              range.insertNode(frag);
             }
-          } else {
-            range.deleteContents();
-            range.insertNode(frag);
+            insertedSuccessfully = true;
           }
-          insertedSuccessfully = true;
         } catch (e) {
           insertedSuccessfully = false;
         }
@@ -6244,6 +6267,11 @@ function openRestoreModal() {
       if (!insertedSuccessfully) {
         editor.appendChild(frag);
         editor.scrollTop = editor.scrollHeight;
+      }
+
+      // Guarantee the top H1 title stays fixed at the very top of the notes section
+      if (pinnedTitle && editor.firstElementChild !== pinnedTitle) {
+        editor.insertBefore(pinnedTitle, editor.firstChild);
       }
 
       // Add a clean editable trailing paragraph if needed so user can continue typing immediately
@@ -6840,7 +6868,7 @@ function closeModal() {
     }
 
     function deleteArchiveItem(id) {
-      if (!confirm("Delete this saved revelation from your archive?")) return;
+      if (!confirm("Delete this saved entry from your Quiet Time Archive?")) return;
       let archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
       archive = archive.filter(i => i.id !== id);
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
@@ -7795,65 +7823,71 @@ function closeModal() {
       const list = document.createElement('div');
       list.className = 'arrange-list';
 
+      const hasPinnedTitle = blocks.length > 0 && /^#\s+/.test(blocks[0].md);
+
       blocks.forEach((block, idx) => {
+        const isPinned = hasPinnedTitle && idx === 0;
         const row = document.createElement('div');
         row.className = 'arrange-block';
-        row.draggable = true;
+        row.draggable = !isPinned;
         row.dataset.blockIndex = String(idx);
 
-        row.addEventListener('dragstart', (e) => {
-          draggedBlockInfo = { type, fromIdx: idx };
-          row.classList.add('is-dragging');
-          if (e.dataTransfer) {
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', String(idx));
-          }
-        });
-        row.addEventListener('dragend', () => {
-          row.classList.remove('is-dragging');
-          list.querySelectorAll('.arrange-block').forEach(r => r.classList.remove('drop-before', 'drop-after'));
-          draggedBlockInfo = null;
-        });
-        row.addEventListener('dragover', (e) => {
-          if (!draggedBlockInfo || draggedBlockInfo.type !== type) return;
-          e.preventDefault();
-          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-          const rect = row.getBoundingClientRect();
-          const before = (e.clientY - rect.top) < (rect.height / 2);
-          list.querySelectorAll('.arrange-block').forEach(r => r.classList.remove('drop-before', 'drop-after'));
-          row.classList.add(before ? 'drop-before' : 'drop-after');
-        });
-        row.addEventListener('dragleave', () => {
-          row.classList.remove('drop-before', 'drop-after');
-        });
-        row.addEventListener('drop', (e) => {
-          e.preventDefault();
-          if (!draggedBlockInfo || draggedBlockInfo.type !== type) return;
-          const fromIdx = draggedBlockInfo.fromIdx;
-          const rect = row.getBoundingClientRect();
-          const before = (e.clientY - rect.top) < (rect.height / 2);
-          let targetIdx = before ? idx : idx + 1;
-          if (fromIdx < targetIdx) targetIdx--;
-          if (fromIdx !== targetIdx) {
-            moveArrangedBlock(type, fromIdx, targetIdx);
-          } else {
+        if (!isPinned) {
+          row.addEventListener('dragstart', (e) => {
+            draggedBlockInfo = { type, fromIdx: idx };
+            row.classList.add('is-dragging');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(idx));
+            }
+          });
+          row.addEventListener('dragend', () => {
+            row.classList.remove('is-dragging');
             list.querySelectorAll('.arrange-block').forEach(r => r.classList.remove('drop-before', 'drop-after'));
-          }
-          draggedBlockInfo = null;
-        });
+            draggedBlockInfo = null;
+          });
+          row.addEventListener('dragover', (e) => {
+            if (!draggedBlockInfo || draggedBlockInfo.type !== type) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            const rect = row.getBoundingClientRect();
+            const before = (e.clientY - rect.top) < (rect.height / 2);
+            list.querySelectorAll('.arrange-block').forEach(r => r.classList.remove('drop-before', 'drop-after'));
+            row.classList.add(before ? 'drop-before' : 'drop-after');
+          });
+          row.addEventListener('dragleave', () => {
+            row.classList.remove('drop-before', 'drop-after');
+          });
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (!draggedBlockInfo || draggedBlockInfo.type !== type) return;
+            const fromIdx = draggedBlockInfo.fromIdx;
+            const rect = row.getBoundingClientRect();
+            const before = (e.clientY - rect.top) < (rect.height / 2);
+            let targetIdx = before ? idx : idx + 1;
+            if (fromIdx < targetIdx) targetIdx--;
+            if (hasPinnedTitle) targetIdx = Math.max(1, targetIdx);
+            if (fromIdx !== targetIdx) {
+              moveArrangedBlock(type, fromIdx, targetIdx);
+            } else {
+              list.querySelectorAll('.arrange-block').forEach(r => r.classList.remove('drop-before', 'drop-after'));
+            }
+            draggedBlockInfo = null;
+          });
+        }
 
         const handle = document.createElement('span');
         handle.className = 'arrange-handle';
         handle.setAttribute('aria-hidden', 'true');
-        handle.title = 'Drag to reorder';
-        handle.textContent = '⋮⋮';
+        handle.title = isPinned ? 'Title pinned to top' : 'Drag to reorder';
+        handle.textContent = isPinned ? '📌' : '⋮⋮';
         row.appendChild(handle);
 
         const body = document.createElement('div');
         body.className = 'arrange-body';
         const kindTag = document.createElement('span');
         kindTag.className = 'arrange-kind';
-        kindTag.textContent = block.kind;
+        kindTag.textContent = isPinned ? 'Pinned Title' : block.kind;
         body.appendChild(kindTag);
 
         const preview = document.createElement('div');
@@ -7865,34 +7899,36 @@ function closeModal() {
         const actions = document.createElement('div');
         actions.className = 'arrange-actions';
 
-        const upBtn = document.createElement('button');
-        upBtn.type = 'button';
-        upBtn.className = 'arrange-move-btn';
-        upBtn.textContent = '↑';
-        upBtn.title = 'Move up';
-        upBtn.setAttribute('aria-label', 'Move block up');
-        upBtn.disabled = idx === 0;
-        upBtn.onclick = () => moveArrangedBlock(type, idx, idx - 1);
-        actions.appendChild(upBtn);
+        if (!isPinned) {
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'arrange-move-btn';
+          upBtn.textContent = '↑';
+          upBtn.title = 'Move up';
+          upBtn.setAttribute('aria-label', 'Move block up');
+          upBtn.disabled = idx === (hasPinnedTitle ? 1 : 0);
+          upBtn.onclick = () => moveArrangedBlock(type, idx, idx - 1);
+          actions.appendChild(upBtn);
 
-        const downBtn = document.createElement('button');
-        downBtn.type = 'button';
-        downBtn.className = 'arrange-move-btn';
-        downBtn.textContent = '↓';
-        downBtn.title = 'Move down';
-        downBtn.setAttribute('aria-label', 'Move block down');
-        downBtn.disabled = idx === blocks.length - 1;
-        downBtn.onclick = () => moveArrangedBlock(type, idx, idx + 1);
-        actions.appendChild(downBtn);
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'arrange-move-btn';
+          downBtn.textContent = '↓';
+          downBtn.title = 'Move down';
+          downBtn.setAttribute('aria-label', 'Move block down');
+          downBtn.disabled = idx === blocks.length - 1;
+          downBtn.onclick = () => moveArrangedBlock(type, idx, idx + 1);
+          actions.appendChild(downBtn);
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'arrange-move-btn is-remove';
-        delBtn.textContent = '✕';
-        delBtn.title = 'Remove this block';
-        delBtn.setAttribute('aria-label', 'Remove block');
-        delBtn.onclick = () => removeArrangedBlock(type, idx);
-        actions.appendChild(delBtn);
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'arrange-move-btn is-remove';
+          delBtn.textContent = '✕';
+          delBtn.title = 'Remove this block';
+          delBtn.setAttribute('aria-label', 'Remove block');
+          delBtn.onclick = () => removeArrangedBlock(type, idx);
+          actions.appendChild(delBtn);
+        }
 
         row.appendChild(actions);
         list.appendChild(row);
@@ -7906,6 +7942,11 @@ function closeModal() {
       if (!els.editor) return;
       const currentMd = htmlToMarkdown(els.editor.innerHTML) || (els.area ? els.area.value : '');
       const blocks = parseNotesIntoBlocks(currentMd);
+      const hasPinnedTitle = blocks.length > 0 && /^#\s+/.test(blocks[0].md);
+      if (hasPinnedTitle) {
+        if (fromIdx === 0) return;
+        toIdx = Math.max(1, toIdx);
+      }
       if (fromIdx < 0 || fromIdx >= blocks.length || toIdx < 0 || toIdx >= blocks.length || fromIdx === toIdx) return;
       const [moved] = blocks.splice(fromIdx, 1);
       blocks.splice(toIdx, 0, moved);
