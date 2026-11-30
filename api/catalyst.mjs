@@ -9,7 +9,7 @@ const CATALYST_SCHEMA = JSON.parse(
   fs.readFileSync(new URL('../config/devotional-catalyst.schema.json', import.meta.url), 'utf8')
 );
 
-const VALID_MODES = new Set(['microscopic', 'topical', 'word']);
+const VALID_MODES = new Set(['microscopic', 'topical', 'telescopic', 'word']);
 const MAX_FIELD_LEN = 3000;
 
 function jsonResponse(body, status = 200) {
@@ -31,7 +31,7 @@ export function validateCatalystRequest(body) {
   }
   const mode = sanitizeText(body.mode, 32).toLowerCase();
   if (!VALID_MODES.has(mode)) {
-    return { error: 'Invalid mode. Expected "microscopic", "topical", or "word".' };
+    return { error: 'Invalid mode. Expected "microscopic", "topical", "telescopic", or "word".' };
   }
 
   if (mode === 'microscopic') {
@@ -57,6 +57,23 @@ export function validateCatalystRequest(body) {
         topic,
         definition,
         supporting_scriptures: supportingScriptures,
+      },
+    };
+  }
+
+  if (mode === 'telescopic') {
+    const reference = sanitizeText(body.reference, 160);
+    const version = sanitizeText(body.version || 'KJV', 40).toUpperCase();
+    const text = sanitizeText(body.text || '', MAX_FIELD_LEN);
+    if (!reference) {
+      return { error: 'Telescopic mode requires "reference".' };
+    }
+    return {
+      mode,
+      params: {
+        reference,
+        version,
+        passage_excerpt: text || '(Whole chapter or book selected — guide from canonical biblical context)',
       },
     };
   }

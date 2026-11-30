@@ -2643,9 +2643,11 @@
                 <div class="tele-book-row">
                   <input type="text" id="teleBook" list="bibleBooksList" class="text-input" value="Ephesians" placeholder="e.g. Ephesians, Romans 8, Hebrews 11, Genesis 1-3..." oninput="onTeleFieldInput()">
                   <button type="button" class="btn btn-sm" onclick="loadTelescopicPassage()" title="Load opening passage of this book/chapter into the Scripture Desk">📖 Load Passage</button>
+                  <button type="button" id="teleGuideBtn" class="btn btn-sm btn-subtle" style="display:none;" onclick="requestTelescopicCatalyst()" title="Get a concise Context &amp; Theme study guide for the selected chapter">✨ Context &amp; Theme Guide</button>
                 </div>
                 <datalist id="bibleBooksList"></datalist>
               </div>
+              <div id="teleCatalystBox" class="catalyst-box" aria-live="polite" style="display:none;"></div>
               <div>
                 <label for="teleContext" class="field-label">Macro Context &amp; Setting:</label>
                 <textarea id="teleContext" class="input-textarea" placeholder="Author, audience, background setting, and historical context of this chapter or book..." oninput="onTeleFieldInput()"></textarea>
@@ -3226,8 +3228,10 @@
       renderQuestions();
       renderTopical();
       loadSavedJournal();
+      initSavedTab();
       renderQuickPassages();
       renderArchive();
+      if (typeof syncTelescopicGuideUi === 'function') syncTelescopicGuideUi();
       hydrateExternalConfigs();
       window.addEventListener('beforeprint', () => populatePrintSheet());
     }
@@ -3320,6 +3324,9 @@
       if (typeof syncMicroCatalystOnVerseChange === 'function') {
         syncMicroCatalystOnVerseChange();
       }
+      if (typeof syncTelescopicGuideUi === 'function') {
+        syncTelescopicGuideUi();
+      }
     }
 
     function getVerseRef(vNum, vObj) {
@@ -3341,33 +3348,23 @@
     function onVerseNumberBadgeClick(v, badge) {
       const vRef = getVerseRef(v.verse, v);
       if (currentActiveTabId === 'telescopicTab') {
-        insertVerseToTeleTheme(vRef, v.text, badge);
+        insertVerseToTeleNotes(vRef, v.text, badge);
         return;
       }
       setTargetVerse(vRef);
     }
 
-    function insertVerseToTeleTheme(vRef, vText) {
-      const themeInput = document.getElementById('teleTheme');
-      if (!themeInput) return;
+    function insertVerseToTeleNotes(vRef, vText) {
       const cleanText = String(vText || '').trim().replace(/\s+/g, ' ');
       const ver = (currentScripture && currentScripture.version)
         ? ' (' + currentScripture.version.toUpperCase() + ')'
         : '';
-      const entry = cleanText ? (vRef + ver + ' — "' + cleanText + '"') : (vRef + ver);
-      const existing = themeInput.value || '';
-      const existingLines = existing.split(/\r?\n/).map(line => line.trim());
-      if (existingLines.includes(entry)) {
-        themeInput.focus();
-        showToast(vRef + " is already in Central Theme & Anchor Passages");
-        return;
-      }
-      themeInput.value = existing.trim()
-        ? (existing.replace(/\s+$/, '') + '\n' + entry)
-        : entry;
-      themeInput.scrollTop = themeInput.scrollHeight;
-      if (typeof onTeleFieldInput === 'function') onTeleFieldInput();
-      showToast("Inserted " + vRef + " into Central Theme & Anchor Passages");
+      const quote = cleanText
+        ? ('\n**' + vRef + ver + '** — "' + cleanText + '"\n')
+        : ('\n**' + vRef + ver + '**\n');
+      appendTeleJournal(quote);
+      syncVerseDisplayForActiveTab();
+      showToast("Inserted " + vRef + " into Telescopic Notes");
     }
 
     function syncVerseDisplayForActiveTab() {
@@ -3379,18 +3376,19 @@
         if (!hasPassage) {
           hintEl.textContent = "Click Select Verse to load a passage or paste your own";
         } else if (isTele && badges.length > 0) {
-          hintEl.textContent = "Click a word to define · Click a verse number to add to Anchor Passages";
+          hintEl.textContent = "Click a word to define · Click a verse number to insert into Telescopic Notes";
         } else {
           hintEl.textContent = "Click any word to meditate & look up definition";
         }
       }
-      const teleThemeVal = isTele ? (document.getElementById('teleTheme')?.value || '') : '';
+      const teleNotesVal = isTele ? (document.getElementById('teleJournalText')?.value || '') : '';
       badges.forEach(badge => {
         const vRef = badge.dataset.verseRef || '';
         const vNum = badge.dataset.verseNum || (badge.textContent || '').replace(/^v\./i, '').trim();
         if (isTele) {
-          badge.title = 'Click to insert ' + (vRef || ('verse ' + vNum)) + ' into Central Theme & Anchor Passages';
-          badge.classList.toggle('active', Boolean(vRef && teleThemeVal.includes(vRef + ' ')));
+          badge.title = 'Click to insert ' + (vRef || ('verse ' + vNum)) + ' into Telescopic Notes';
+          const alreadyInNotes = Boolean(vRef && (teleNotesVal.includes('**' + vRef + ' ') || teleNotesVal.includes('**' + vRef + '**')));
+          badge.classList.toggle('active', alreadyInNotes);
         } else {
           badge.title = 'Click to focus reflection questions on verse ' + vNum;
           badge.classList.toggle('active', Boolean(vRef && vRef === activeTargetVerse));
@@ -3405,6 +3403,9 @@
       showToast("Questions targeted to: " + ref);
       if (typeof syncMicroCatalystOnVerseChange === 'function') {
         syncMicroCatalystOnVerseChange();
+      }
+      if (typeof syncTelescopicGuideUi === 'function') {
+        syncTelescopicGuideUi();
       }
     }
 
@@ -4157,6 +4158,7 @@
         if (typeof debounceSnapshot === 'function') debounceSnapshot(md);
         if (typeof debounceCloudSync === 'function') debounceCloudSync();
       } else {
+        if (type === 'tele' && typeof syncVerseDisplayForActiveTab === 'function') syncVerseDisplayForActiveTab();
         if (typeof debounceCloudSync === 'function') debounceCloudSync();
       }
       if (typeof renderQuickPassages === 'function') renderQuickPassages();
@@ -6906,8 +6908,27 @@ function closeModal() {
       }
     }
 
-    function switchMainTab(tabId, el) {
+    const ACTIVE_TAB_STORAGE_KEY = 'qt_active_tab_v1';
+    const TAB_NAV_ID_MAP = {
+      microTab: 'navMicro',
+      topicalTab: 'navTopical',
+      telescopicTab: 'navTele',
+      archiveTab: 'navArchive'
+    };
+
+    function initSavedTab() {
+      try {
+        const savedTab = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
+        if (savedTab && TAB_NAV_ID_MAP[savedTab]) {
+          switchMainTab(savedTab, document.getElementById(TAB_NAV_ID_MAP[savedTab]), false);
+        }
+      } catch (e) {}
+    }
+
+    function switchMainTab(tabId, el, persist = true) {
+      if (!TAB_NAV_ID_MAP[tabId]) return;
       currentActiveTabId = tabId;
+      const navEl = el || document.getElementById(TAB_NAV_ID_MAP[tabId]);
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-tab-btn').forEach(l => {
         l.classList.remove('active');
@@ -6915,12 +6936,18 @@ function closeModal() {
       });
       const target = document.getElementById(tabId);
       if (target) target.classList.add('active');
-      if (el) {
-        el.classList.add('active');
-        el.setAttribute('aria-selected', 'true');
+      if (navEl) {
+        navEl.classList.add('active');
+        navEl.setAttribute('aria-selected', 'true');
+      }
+      if (persist) {
+        try { localStorage.setItem(ACTIVE_TAB_STORAGE_KEY, tabId); } catch (e) {}
       }
       if (typeof syncVerseDisplayForActiveTab === 'function') {
         syncVerseDisplayForActiveTab();
+      }
+      if (typeof syncTelescopicGuideUi === 'function') {
+        syncTelescopicGuideUi();
       }
       if (typeof renderQuickPassages === 'function') {
         renderQuickPassages();
@@ -7335,6 +7362,7 @@ function closeModal() {
         localStorage.setItem(TELE_FIELDS_KEY, JSON.stringify({ book, context, theme }));
       } catch (e) {}
       if (typeof syncVerseDisplayForActiveTab === 'function') syncVerseDisplayForActiveTab();
+      if (typeof syncTelescopicGuideUi === 'function') syncTelescopicGuideUi();
       if (typeof debounceCloudSync === 'function') debounceCloudSync();
     }
 
@@ -7556,7 +7584,10 @@ function closeModal() {
         if (area) area.value = tpl;
         if (editor) editor.innerHTML = parseMarkdown(tpl);
         localStorage.setItem(TELE_DRAFT_KEY, tpl);
+        if (typeof catalystCache !== 'undefined') catalystCache.tele = {};
+        if (typeof dismissCatalystBox === 'function') dismissCatalystBox('teleCatalystBox');
         resetSelectedPassageToDefault();
+        if (typeof syncTelescopicGuideUi === 'function') syncTelescopicGuideUi();
         if (typeof renderQuickPassages === 'function') renderQuickPassages();
         if (typeof arrangeModeByType !== 'undefined' && arrangeModeByType.tele) setArrangeMode('tele', false);
         localStorage.setItem(SYNC_TIME_STORAGE, String(Date.now()));
@@ -7932,6 +7963,7 @@ function closeModal() {
     const catalystCache = {
       micro: {},
       topical: {},
+      tele: {},
       word: {}
     };
 
@@ -7947,6 +7979,9 @@ function closeModal() {
       if (boxId === 'microCatalystBox') {
         microCatalystOpen = false;
         microCatalystLoadingKey = '';
+      } else if (boxId === 'teleCatalystBox') {
+        teleCatalystOpen = false;
+        teleCatalystLoadingKey = '';
       }
       const box = document.getElementById(boxId);
       if (box) {
@@ -8669,6 +8704,112 @@ function closeModal() {
         renderTopicalCatalystForActive();
       } catch (err) {
         renderCatalystError('topicalCatalystBox', err.message);
+      }
+    }
+
+    let teleCatalystReqSeq = 0;
+    let teleCatalystOpen = false;
+    let teleCatalystLoadingKey = '';
+    let lastTeleCatalystKey = '';
+
+    function extractChapterFromReference(rawRef) {
+      const clean = String(rawRef || '').trim();
+      if (!clean || !/\d/.test(clean)) return '';
+      // Keep book + chapter (or chapter range like Genesis 1-3), stripping :verse suffix
+      const colonIdx = clean.indexOf(':');
+      return (colonIdx > 0 ? clean.slice(0, colonIdx) : clean).trim();
+    }
+
+    function getActiveTelescopicChapter() {
+      const bookVal = (document.getElementById('teleBook')?.value || '').trim();
+      const fromBookInput = extractChapterFromReference(bookVal);
+      if (fromBookInput) return fromBookInput;
+      const loadedRef = (currentScripture && currentScripture.reference) ? currentScripture.reference.trim() : '';
+      return extractChapterFromReference(loadedRef);
+    }
+
+    function syncTelescopicGuideUi() {
+      const btn = document.getElementById('teleGuideBtn');
+      const box = document.getElementById('teleCatalystBox');
+      const chapter = getActiveTelescopicChapter();
+      if (btn) {
+        btn.style.display = chapter ? 'inline-flex' : 'none';
+        if (chapter) {
+          btn.title = 'Get a concise Context & Theme study guide for ' + chapter;
+        }
+      }
+      if (!box) return;
+      if (!chapter) {
+        teleCatalystOpen = false;
+        teleCatalystLoadingKey = '';
+        lastTeleCatalystKey = '';
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      const nextKey = chapter.toLowerCase();
+      const isVisible = teleCatalystOpen || (box.style.display !== 'none' && box.innerHTML.trim() !== '');
+      if (!isVisible) {
+        lastTeleCatalystKey = nextKey;
+        return;
+      }
+      if (nextKey !== lastTeleCatalystKey) {
+        lastTeleCatalystKey = nextKey;
+        if (catalystCache.tele[nextKey]) {
+          renderCatalystCard('teleCatalystBox', '✨ Context & Theme Guide', catalystCache.tele[nextKey], catalystCache.tele[nextKey].catalysts, true);
+        } else {
+          requestTelescopicCatalyst();
+        }
+      }
+    }
+
+    async function requestTelescopicCatalyst() {
+      const box = document.getElementById('teleCatalystBox');
+      if (!box) return;
+      const chapter = getActiveTelescopicChapter();
+      if (!chapter) {
+        showToast('Select a chapter first (e.g. Romans 8 or Ephesians 1)');
+        return;
+      }
+      teleCatalystOpen = true;
+      const cacheKey = chapter.toLowerCase();
+      lastTeleCatalystKey = cacheKey;
+
+      if (catalystCache.tele[cacheKey]) {
+        renderCatalystCard('teleCatalystBox', '✨ Context & Theme Guide', catalystCache.tele[cacheKey], catalystCache.tele[cacheKey].catalysts, true);
+        return;
+      }
+
+      const reqId = ++teleCatalystReqSeq;
+      teleCatalystLoadingKey = cacheKey;
+      box.innerHTML = '<div class="catalyst-label">✨ Preparing Context &amp; Theme guide for ' + escapeCatalystHtml(chapter) + '...</div>';
+      box.style.display = 'block';
+
+      try {
+        const loadedRef = (currentScripture && currentScripture.reference) ? currentScripture.reference.trim() : '';
+        const loadedChapter = extractChapterFromReference(loadedRef).toLowerCase();
+        const matchingText = (loadedChapter && loadedChapter === cacheKey && currentScripture.text)
+          ? currentScripture.text.trim().slice(0, 2800)
+          : '';
+        const version = (currentScripture && currentScripture.version)
+          ? currentScripture.version.toUpperCase()
+          : 'KJV';
+
+        const data = await fetchCatalyst({
+          mode: 'telescopic',
+          reference: chapter,
+          version,
+          text: matchingText
+        });
+        const cleanData = Object.assign({}, data, { reference: chapter });
+        catalystCache.tele[cacheKey] = cleanData;
+        if (reqId !== teleCatalystReqSeq) return;
+        teleCatalystLoadingKey = '';
+        renderCatalystCard('teleCatalystBox', '✨ Context & Theme Guide', cleanData, cleanData.catalysts, true);
+      } catch (err) {
+        if (reqId !== teleCatalystReqSeq) return;
+        teleCatalystLoadingKey = '';
+        renderCatalystError('teleCatalystBox', err.message);
       }
     }
 
