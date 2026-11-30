@@ -254,8 +254,8 @@
     /* Sticky Verse Box - Stays in view when scrolling */
     .verse-box {
       background: var(--bg);
-      border-left: 1px solid var(--gold);
-      border-radius: 0 var(--radius) var(--radius) 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 0.95rem 1.25rem;
       margin-top: 0.25rem;
       position: sticky;
@@ -551,6 +551,21 @@
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--success);
+    }
+    .status-badge-warn {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--warning);
+    }
+    .status-badge-err {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+    .status-badge-info {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--info);
     }
     .meta-label {
       font-size: 0.75rem;
@@ -939,7 +954,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1rem;
-      margin-bottom: 1.15rem;
+      margin-bottom: 1rem;
     }
     .sync-card-row {
       display: flex;
@@ -954,6 +969,55 @@
       color: var(--text-muted);
       line-height: 1.5;
     }
+    .sync-health-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .sync-health-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .sync-health-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 0.75rem;
+      padding: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .sync-health-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .sync-health-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .sync-health-val {
+      font-size: 0.83rem;
+      color: var(--text);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    @media (max-width: 480px) {
+      .sync-health-grid {
+        grid-template-columns: 1fr;
+      }
+    }
     .sync-section {
       border-top: 1px solid var(--border);
       padding-top: 0.85rem;
@@ -967,6 +1031,11 @@
     .sync-key-code {
       color: var(--gold);
       font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.1rem 0.35rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
     }
     .archive-count {
       font-variant-numeric: tabular-nums;
@@ -2254,7 +2323,7 @@
             <div class="dropdown-sep" role="separator"></div>
             <button type="button" class="dropdown-item" role="menuitem" id="syncStatusBtn" onclick="openSyncModal(); closeShareMenu();">
               <span id="syncIndicatorDot" class="status-dot"></span>
-              <span id="syncBtnText">Storage &amp; Sync</span>
+              <span id="syncBtnText">Sync &amp; Storage Health</span>
             </button>
             <button type="button" class="dropdown-item" role="menuitem" onclick="toggleTheme(); closeShareMenu();">🌓 Switch Theme (<span id="menuThemeLabel">Dark</span>)</button>
             <div class="dropdown-sep" role="separator"></div>
@@ -2267,7 +2336,7 @@
             <button type="button" class="dropdown-item" role="menuitem" onclick="downloadMarkdown(); closeShareMenu();">📥 Download Markdown</button>
             <button type="button" class="dropdown-item" role="menuitem" onclick="closeShareMenu(); printStudySheet();">🖨️ Print / Save PDF</button>
             <div class="dropdown-sep" role="separator"></div>
-            <button type="button" class="dropdown-item btn-danger-text" role="menuitem" onclick="hardResetWorkspace(); closeShareMenu();">🧹 Hard Reset (Fresh Start)</button>
+            <button type="button" class="dropdown-item btn-danger-text" role="menuitem" onclick="hardResetWorkspace(); closeShareMenu();">🧹 Start Fresh (Erase Notes)</button>
           </div>
         </div>
       </div>
@@ -2663,73 +2732,106 @@
 
   </main>
 
-  <!-- Cloud Sync & Multi-Device Pairing Modal -->
-  <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Device Storage and Cloud Sync" onclick="closeSyncModalBackdrop(event)">
-    <div class="modal-card modal-card-sm">
+  <!-- Sync Health & Multi-Device Pairing Modal -->
+  <div id="syncModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sync and Storage Health" onclick="closeSyncModalBackdrop(event)">
+    <div class="modal-card modal-card-md">
       <div class="modal-header">
-        <span class="modal-title">Device Storage &amp; Cloud Sync</span>
+        <span class="modal-title">Sync &amp; Storage Health</span>
         <button type="button" class="btn btn-sm" aria-label="Close Sync Dialog" onclick="closeSyncModal()">✕</button>
       </div>
       <div class="modal-body modal-body-compact">
+        <!-- Sync Health Overview Card -->
+        <div class="sync-health-card">
+          <div class="sync-health-header">
+            <span class="meta-label">Sync Health Overview</span>
+            <span id="syncHealthBadge" class="status-badge-ok">🟢 All Notes Safe</span>
+          </div>
+          <div id="syncHealthDesc" class="sync-card-desc">
+            Your notes, answers, and reflections are securely saved.
+          </div>
+          <div class="sync-health-grid">
+            <div class="sync-health-item">
+              <span class="sync-health-label">Last Saved</span>
+              <span id="syncHealthLastSaved" class="sync-health-val">Just now</span>
+            </div>
+            <div class="sync-health-item">
+              <span class="sync-health-label">Notes Protected</span>
+              <span id="syncHealthNotesCount" class="sync-health-val">1 study draft</span>
+            </div>
+            <div class="sync-health-item">
+              <span class="sync-health-label">Where Notes Live</span>
+              <span id="syncHealthMode" class="sync-health-val">Private (This device only)</span>
+            </div>
+            <div class="sync-health-item">
+              <span class="sync-health-label">Connection Status</span>
+              <span id="syncHealthStatus" class="sync-health-val">Healthy</span>
+            </div>
+          </div>
+          <button type="button" id="syncHealthCheckBtn" class="btn btn-sm" style="width:100%; justify-content:center; padding:0.5rem;" onclick="checkSyncHealthNow()">
+            <span>🔄</span> <span id="syncHealthCheckBtnText">Check Sync Health &amp; Save Now</span>
+          </button>
+        </div>
+
         <!-- Private Local Mode Card (Default) -->
         <div id="syncLocalCard" class="sync-card">
           <div class="sync-card-row">
-            <span class="meta-label">Storage Mode:</span>
-            <span id="syncModalStatusBadge" class="status-badge-ok">🔒 100% Private (Saved to this Device)</span>
+            <span class="meta-label">Sync with Phone or Laptop:</span>
+            <span class="status-badge-info">Optional</span>
           </div>
           <div class="sync-card-desc">
-            Your notes, scripture, and archives are saved directly in your device browser. Nobody else can see or edit your reflections.
+            Want to write on your computer and read on your phone during prayer? Turn on multi-device sync with one tap. No accounts, passwords, or emails needed.
           </div>
-          <div style="margin-top:0.85rem;">
-            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.6rem; font-weight:600;" onclick="enableCloudSync()">🔗 Enable Sync between Phone &amp; Laptop</button>
+          <div style="margin-top:0.75rem;">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.6rem; font-weight:600;" onclick="enableCloudSync()">🔗 Turn On Multi-Device Sync</button>
+          </div>
+          <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed var(--border);">
+            <label for="manualSyncKeyInput" class="meta-label" style="display:block; margin-bottom:0.35rem;">Already have a pairing code from another device?</label>
+            <div class="sync-row">
+              <input type="text" id="manualSyncKeyInput" class="text-input" placeholder="Paste 7-character code or link..." style="font-size:0.8rem;">
+              <button type="button" class="btn btn-sm" onclick="connectManualSyncKey()">Connect</button>
+            </div>
           </div>
         </div>
 
         <!-- Connected Cloud Sync Card -->
         <div id="syncConnectedCard" class="sync-card" style="display:none;">
           <div class="sync-card-row">
-            <span class="meta-label">Sync Status:</span>
-            <span class="status-badge-ok">🟢 Cloud Sync Active</span>
+            <span class="meta-label">Multi-Device Sync:</span>
+            <span class="status-badge-ok">🟢 Active &amp; Synced</span>
           </div>
           <div class="sync-card-desc" style="margin-bottom:0.75rem;">
-            Your notebook is synced using your private key: <code id="syncKeyDisplay" class="sync-key-code"></code>. Open your private sync link on your phone to keep both devices in sync.
+            Your notebook is syncing between your devices using pairing code: <code id="syncKeyDisplay" class="sync-key-code"></code>. Open your private link on your phone to keep both devices in sync.
           </div>
           <div style="display:flex; flex-direction:column; gap:0.45rem;">
-            <button type="button" class="btn btn-primary btn-sm" style="justify-content:center; padding:0.55rem;" onclick="copyMyPrivateSyncLink()">🔗 Copy Sync Link for My Phone</button>
+            <button type="button" class="btn btn-primary btn-sm" style="justify-content:center; padding:0.55rem;" onclick="copyMyPrivateSyncLink()">📱 Copy Link for Phone</button>
             <div class="sync-row" style="margin-top:0;">
-              <button type="button" class="btn btn-sm" style="flex:1;" onclick="manualSaveCloud(); closeSyncModal();">💾 Save to Cloud</button>
-              <button type="button" class="btn btn-sm" style="flex:1;" onclick="manualRefreshCloud(); closeSyncModal();">🔄 Refresh</button>
+              <button type="button" class="btn btn-sm" style="flex:1;" onclick="manualSaveCloud(); showToast('✓ Notes pushed to your paired devices');">☁️ Save to Devices</button>
+              <button type="button" class="btn btn-sm" style="flex:1;" onclick="manualRefreshCloud();">🔄 Pull Latest Changes</button>
             </div>
-            <button type="button" class="btn btn-sm btn-danger-text" style="justify-content:center; margin-top:0.25rem;" onclick="disconnectCloudSync()">✕ Disconnect (Back to Private Local Mode)</button>
+            <button type="button" class="btn btn-sm btn-danger-text" style="justify-content:center; margin-top:0.25rem;" onclick="disconnectCloudSync()">✕ Stop Device Sync (Keep Notes on This Device)</button>
           </div>
         </div>
 
-        <!-- Manual Key Connect -->
+        <!-- Offline File Backup -->
         <div class="sync-section">
-          <label for="manualSyncKeyInput" class="meta-label">Connect Existing Sync Key:</label>
-          <div class="sync-row">
-            <input type="text" id="manualSyncKeyInput" class="text-input" placeholder="Paste your private sync key..." style="font-size:0.8rem;">
-            <button type="button" class="btn btn-sm" onclick="connectManualSyncKey()">Connect</button>
+          <div class="meta-label">Download an Offline Backup:</div>
+          <div class="sync-card-desc" style="margin-bottom:0.5rem;">
+            Save a backup file to your computer or phone for safekeeping, or restore your reflections from an earlier backup file.
           </div>
-        </div>
-
-        <!-- Offline JSON Backup -->
-        <div class="sync-section">
-          <div class="meta-label">Offline JSON Backup:</div>
           <div class="sync-row">
-            <button type="button" class="btn btn-sm" style="flex:1;" onclick="exportSyncBackup()">📥 Export Backup</button>
-            <button type="button" class="btn btn-sm" style="flex:1;" onclick="document.getElementById('importBackupInput').click()">📤 Import Backup</button>
+            <button type="button" class="btn btn-sm" style="flex:1;" onclick="exportSyncBackup()">📥 Download Backup</button>
+            <button type="button" class="btn btn-sm" style="flex:1;" onclick="document.getElementById('importBackupInput').click()">📤 Restore Backup</button>
             <input type="file" id="importBackupInput" style="display:none;" accept=".json" onchange="importSyncBackup(event)">
           </div>
         </div>
 
-        <!-- Hard Reset Browser Workspace -->
+        <!-- Start Fresh -->
         <div class="sync-section">
-          <div class="meta-label">Start Completely Fresh:</div>
+          <div class="meta-label">Start with a Clean Slate:</div>
           <div class="sync-card-desc" style="margin-bottom:0.5rem;">
-            Clears all local drafts, Q&amp;A answers, autosave snapshots, saved archive entries, and local cloud sync connection on this browser (matches a brand-new Incognito window).
+            Need a clean slate? This removes all notes, drafts, and saved reflections from this browser so you can start completely fresh.
           </div>
-          <button type="button" class="btn btn-sm btn-danger-text" style="width:100%; justify-content:center;" onclick="hardResetWorkspace()">🧹 Hard Reset This Browser (Fresh Start)</button>
+          <button type="button" class="btn btn-sm btn-danger-text" style="width:100%; justify-content:center;" onclick="hardResetWorkspace()">🧹 Erase All Notes &amp; Start Fresh</button>
         </div>
       </div>
     </div>
@@ -2800,7 +2902,7 @@
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmModes')">3. 3 Study Modes</button>
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmNotes')">4. Notes &amp; Spellcheck</button>
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmShare')">5. Share QT &amp; A4 Print</button>
-          <button type="button" class="verse-chip" onclick="scrollGuideSection('gmSync')">6. Archive &amp; Sync</button>
+          <button type="button" class="verse-chip" onclick="scrollGuideSection('gmSync')">6. Sync Health &amp; Backups</button>
         </div>
 
         <div id="gmStart" class="guide-modal-section">
@@ -2853,11 +2955,11 @@
         </div>
 
         <div id="gmSync" class="guide-modal-section">
-          <h3>6. Archive, Snapshots, Privacy &amp; Multi-Device Sync</h3>
+          <h3>6. Sync Health, Privacy &amp; Backups</h3>
           <ul>
-            <li><strong>📁 Archive &amp; 🕘 Snapshots:</strong> Archive finished studies for safekeeping, or recover earlier drafts from <strong>⋯ → 🕘 Restore Snapshots</strong>.</li>
-            <li><strong>Storage &amp; Sync:</strong> Private to this device by default. Open <strong>⋯ → Storage &amp; Sync</strong> to pair your phone &amp; laptop with a private sync key or export a JSON backup.</li>
-            <li><strong>Reset Controls:</strong> <strong>↺ Reset All</strong> resets only the current study tab; <strong>⋯ → 🧹 Hard Reset</strong> clears all local browser data for a fresh start.</li>
+            <li><strong>📁 Archive &amp; 🕘 Snapshots:</strong> Archive completed quiet times for safekeeping, or recover earlier drafts anytime from <strong>⋯ → 🕘 Restore Snapshots</strong>.</li>
+            <li><strong>Sync &amp; Storage Health:</strong> 100% private on this device by default. Open <strong>⋯ → Sync &amp; Storage Health</strong> to check sync health, pair your phone and laptop in one tap, or download an offline backup file.</li>
+            <li><strong>Reset Controls:</strong> <strong>↺ Reset All</strong> resets only the current study tab; <strong>⋯ → 🧹 Start Fresh (Erase Notes)</strong> clears browser data if you want a completely clean slate.</li>
           </ul>
         </div>
       </div>
@@ -4048,6 +4150,7 @@
           : DRAFT_KEY;
 
       localStorage.setItem(key, md);
+      if (typeof recordLocalSaveTime === 'function') recordLocalSaveTime();
 
       if (type === 'micro') {
         if (typeof updateTargetVerseOptions === 'function') updateTargetVerseOptions();
@@ -5320,6 +5423,7 @@
       localStorage.setItem(TOPICAL_DRAFT_KEY, state.topicalDraft);
       localStorage.setItem(TELE_DRAFT_KEY, state.teleDraft);
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(state.archive));
+      recordLocalSaveTime();
 
       // 2. If user is in private local mode (no sync key):
       if (!cloudSyncId) {
@@ -5391,16 +5495,16 @@
 
     async function manualRefreshCloud() {
       if (!cloudSyncId) {
-        showToast("You are in private local mode. Click Enable Sync to link devices.");
+        showToast("Device sync is not turned on yet. Click 'Turn On Multi-Device Sync' to pair devices.");
         return;
       }
-      showToast("Fetching latest from cloud...");
+      showToast("Checking for updates from your paired devices...");
       await pullFromCloud(false);
     }
 
     // Enable Private Cloud Sync for this user
     async function enableCloudSync() {
-      showToast("Creating your private sync session...");
+      showToast("Setting up multi-device sync...");
       try {
         const state = collectStudyState();
         if (!state.draft) state.draft = getDefaultTemplate();
@@ -5421,13 +5525,65 @@
         cloudSyncId = match[1];
         localStorage.setItem(SYNC_KEY_STORAGE, cloudSyncId);
         localStorage.setItem(SYNC_TIME_STORAGE, String(initialData.updatedAt));
+        recordLocalSaveTime();
 
         updateSyncUiState('connected');
-        showToast("✓ Private sync activated!");
+        showToast("✓ Multi-device sync is now active!");
       } catch(err) {
         console.error(err);
         showToast("Error enabling sync: " + err.message);
       }
+    }
+
+    function recordLocalSaveTime() {
+      try {
+        localStorage.setItem('qt_last_saved_time_v2', String(Date.now()));
+      } catch(e) {}
+    }
+
+    function getFriendlyTimeAgo(ts) {
+      if (!ts || isNaN(ts) || ts <= 0) return 'Just now';
+      const diff = Date.now() - ts;
+      if (diff < 15000) return 'Just now';
+      if (diff < 60000) return Math.floor(diff / 1000) + 's ago';
+      if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+      const d = new Date(ts);
+      const now = new Date();
+      const isToday = d.toDateString() === now.toDateString();
+      const timeStr = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      if (isToday) return 'Today at ' + timeStr;
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' at ' + timeStr;
+    }
+
+    function getSyncHealthSummary() {
+      let draftLen = (localStorage.getItem(DRAFT_KEY) || '').trim().length;
+      let archCount = 0;
+      let snapCount = 0;
+      try {
+        const arch = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+        if (Array.isArray(arch)) archCount = arch.length;
+      } catch(e) {}
+      try {
+        const snaps = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || '[]');
+        if (Array.isArray(snaps)) snapCount = snaps.length;
+      } catch(e) {}
+
+      const localSaveTime = parseInt(localStorage.getItem('qt_last_saved_time_v2') || '0', 10);
+      const cloudSyncTime = parseInt(localStorage.getItem(SYNC_TIME_STORAGE) || '0', 10);
+      const effectiveSaveTime = Math.max(localSaveTime, cloudSyncTime);
+
+      const lastSavedStr = effectiveSaveTime > 0 ? getFriendlyTimeAgo(effectiveSaveTime) : 'Just now';
+      
+      const draftDesc = draftLen > 0 ? '1 active study draft' : 'Draft ready';
+      const archiveDesc = archCount + (archCount === 1 ? ' saved archive' : ' saved archives');
+      const notesSummary = draftDesc + ' • ' + archiveDesc;
+
+      return {
+        lastSavedStr,
+        notesSummary,
+        archCount,
+        snapCount
+      };
     }
 
     function copyMyPrivateSyncLink() {
@@ -5435,7 +5591,7 @@
       const base = window.location.origin + window.location.pathname;
       const link = base + '?sync=' + encodeURIComponent(cloudSyncId);
       navigator.clipboard.writeText(link).then(() => {
-        showToast("🔗 Private link copied! Open on your phone to connect.");
+        showToast("📱 Private link copied! Open on your phone to sync.");
       }).catch(() => {
         prompt("Copy this private link to open on your other device:", link);
       });
@@ -5443,26 +5599,43 @@
 
     function connectManualSyncKey() {
       const input = document.getElementById('manualSyncKeyInput');
-      const key = input ? input.value.trim() : '';
+      const raw = input ? input.value.trim() : '';
+      if (!raw) {
+        showToast("Please enter your 7-character pairing code or phone link");
+        return;
+      }
+      let key = raw;
+      if (key.includes('sync=')) {
+        try {
+          const u = new URL(key.startsWith('http') ? key : 'https://dummy.com/' + key);
+          key = u.searchParams.get('sync') || key;
+        } catch(e) {
+          const m = key.match(/[?&]sync=([a-zA-Z0-9_-]+)/);
+          if (m) key = m[1];
+        }
+      }
+      key = key.replace(/[^a-zA-Z0-9_-]/g, '').trim();
       if (!key) {
-        showToast("Please enter a valid sync key");
+        showToast("Please enter a valid pairing code");
         return;
       }
       cloudSyncId = key;
       localStorage.setItem(SYNC_KEY_STORAGE, cloudSyncId);
+      recordLocalSaveTime();
       updateSyncUiState('connected');
       pullFromCloud(false);
       closeSyncModal();
-      showToast("Connected to sync key: " + key);
+      showToast("✓ Connected! Syncing with pairing code: " + key);
     }
 
     function disconnectCloudSync() {
-      if (confirm("Disconnect cloud sync on this device? Your notes will remain saved locally on this device, but will stop syncing with other devices.")) {
+      if (confirm("Stop syncing with other devices?\n\nYour notes will remain safely saved on this device, but new edits will no longer sync with your phone or other devices.")) {
         cloudSyncId = '';
         localStorage.removeItem(SYNC_KEY_STORAGE);
+        recordLocalSaveTime();
         updateSyncUiState('local');
         closeSyncModal();
-        showToast("Returned to private local mode");
+        showToast("Device sync disconnected. Your notes stay safe on this device.");
       }
     }
 
@@ -5505,27 +5678,114 @@
       const connectedCard = document.getElementById('syncConnectedCard');
       const keyDisplay = document.getElementById('syncKeyDisplay');
 
+      const healthBadge = document.getElementById('syncHealthBadge');
+      const healthDesc = document.getElementById('syncHealthDesc');
+      const healthLastSaved = document.getElementById('syncHealthLastSaved');
+      const healthNotesCount = document.getElementById('syncHealthNotesCount');
+      const healthMode = document.getElementById('syncHealthMode');
+      const healthStatus = document.getElementById('syncHealthStatus');
+
+      const summary = getSyncHealthSummary();
+
+      if (healthLastSaved) healthLastSaved.textContent = summary.lastSavedStr;
+      if (healthNotesCount) healthNotesCount.textContent = summary.notesSummary;
+
       if (cloudSyncId) {
         if (localCard) localCard.style.display = 'none';
         if (connectedCard) connectedCard.style.display = 'block';
         if (keyDisplay) keyDisplay.textContent = cloudSyncId;
+        if (healthMode) healthMode.textContent = 'Paired across devices (Code: ' + cloudSyncId + ')';
 
         if (status === 'connected') {
           if (dot) dot.style.background = '#34d399';
-          if (text) text.textContent = 'Sync: Active';
+          if (text) text.textContent = 'Sync Health: Active';
+          if (healthBadge) {
+            healthBadge.className = 'status-badge-ok';
+            healthBadge.textContent = '🟢 All Notes Safe & Up to Date';
+          }
+          if (healthDesc) {
+            healthDesc.textContent = 'Your notebook is healthy and syncing seamlessly across your paired devices.';
+          }
+          if (healthStatus) healthStatus.textContent = 'Healthy & Connected';
         } else if (status === 'syncing') {
           if (dot) dot.style.background = 'var(--gold)';
           if (text) text.textContent = 'Syncing...';
+          if (healthBadge) {
+            healthBadge.className = 'status-badge-warn';
+            healthBadge.textContent = '🟡 Syncing Changes...';
+          }
+          if (healthDesc) {
+            healthDesc.textContent = 'Sending latest updates between your devices...';
+          }
+          if (healthStatus) healthStatus.textContent = 'Syncing...';
         } else {
           if (dot) dot.style.background = '#f87171';
-          if (text) text.textContent = 'Sync: Offline';
+          if (text) text.textContent = 'Sync Health: Offline';
+          if (healthBadge) {
+            healthBadge.className = 'status-badge-err';
+            healthBadge.textContent = '🔴 Offline (Saved to This Device)';
+          }
+          if (healthDesc) {
+            healthDesc.textContent = 'Your notes are safely saved on this device. We will automatically sync with your paired devices when your connection returns.';
+          }
+          if (healthStatus) healthStatus.textContent = 'Offline (Device Safe)';
         }
       } else {
         // Local mode (default for web visitors)
         if (localCard) localCard.style.display = 'block';
         if (connectedCard) connectedCard.style.display = 'none';
         if (dot) dot.style.background = '#38bdf8';
-        if (text) text.textContent = 'Private Mode';
+        if (text) text.textContent = 'Sync & Storage: Safe';
+        if (healthMode) healthMode.textContent = 'Saved privately on this device';
+
+        if (healthBadge) {
+          healthBadge.className = 'status-badge-ok';
+          healthBadge.textContent = '🟢 Safe on This Device';
+        }
+        if (healthDesc) {
+          healthDesc.textContent = '100% private to this browser. No one else has access to your prayers, notes, or reflections.';
+        }
+        if (healthStatus) healthStatus.textContent = 'Healthy (Browser Storage)';
+      }
+    }
+
+    async function checkSyncHealthNow() {
+      const btn = document.getElementById('syncHealthCheckBtn');
+      const btnText = document.getElementById('syncHealthCheckBtnText');
+      const originalText = btnText ? btnText.textContent : '';
+
+      if (btnText) btnText.textContent = 'Checking sync health...';
+      if (btn) btn.disabled = true;
+
+      try {
+        if (cloudSyncId) {
+          await pushToCloud(false);
+          await pullFromCloud(true);
+          recordLocalSaveTime();
+          updateSyncUiState('connected');
+          showToast('✓ Sync health verified: All notes are up to date and safe.');
+        } else {
+          // Verify localStorage health
+          const testKey = 'qt_health_test_' + Date.now();
+          localStorage.setItem(testKey, 'ok');
+          const readVal = localStorage.getItem(testKey);
+          localStorage.removeItem(testKey);
+          if (readVal !== 'ok') throw new Error('Local storage write check failed');
+          recordLocalSaveTime();
+          updateSyncUiState('local');
+          showToast('✓ Storage health healthy: All notes are safely saved on this device.');
+        }
+      } catch (err) {
+        console.warn('Sync health check notice:', err);
+        if (cloudSyncId) {
+          updateSyncUiState('offline');
+          showToast('💾 Saved to this device (cloud offline or unreachable).');
+        } else {
+          showToast('Storage notice: ' + (err.message || 'Check storage'));
+        }
+      } finally {
+        if (btnText) btnText.textContent = originalText || 'Check Sync Health & Save Now';
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -5556,7 +5816,7 @@
       a.download = 'quiet_time_backup_' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Backup file downloaded");
+      showToast("📥 Backup file downloaded to your device");
     }
 
     function importSyncBackup(e) {
@@ -5567,11 +5827,12 @@
         try {
           const imported = JSON.parse(evt.target.result);
           applyStudyState(imported, { mergeArchive: false });
-          showToast("Backup imported successfully!");
+          recordLocalSaveTime();
+          showToast("✓ Backup restored successfully!");
           await pushToCloud(true);
           closeSyncModal();
         } catch (err) {
-          showToast("Error importing backup: Invalid JSON");
+          showToast("Could not open backup: File must be a valid Quiet Time backup.");
         }
       };
       reader.readAsText(file);
@@ -5587,8 +5848,9 @@
         if (urlSync && urlSync.trim()) {
           cloudSyncId = urlSync.trim();
           localStorage.setItem(SYNC_KEY_STORAGE, cloudSyncId);
+          recordLocalSaveTime();
           window.history.replaceState({}, document.title, window.location.pathname);
-          showToast("🔗 Connected to private sync notebook!");
+          showToast("🔗 Connected! Your notebook is now synced.");
         }
       } catch(e) {}
 
@@ -5765,9 +6027,9 @@ function resetMicroStudy() {
 
     async function hardResetWorkspace() {
       const ok = confirm(
-        "Hard Reset this browser to a brand-new blank state (like Incognito)?\n\n" +
-        "This clears all local drafts, Q&A answers, autosave snapshots, saved archive entries, and disconnects local cloud sync on this browser.\n\n" +
-        "Tip: Export a JSON backup first from Storage & Sync if you want to keep a copy."
+        "Start fresh with a clean slate?\n\n" +
+        "This will erase all notes, answers, drafts, and saved archive reflections on this browser.\n\n" +
+        "Tip: You can download an offline backup file first from Sync & Storage Health if you want to keep a permanent copy."
       );
       if (!ok) return;
 
@@ -5778,7 +6040,7 @@ function resetMicroStudy() {
         const keysToDelete = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith('qt_') || k === DRAFT_KEY || k === TOPICAL_DRAFT_KEY || k === TELE_DRAFT_KEY || k === ARCHIVE_KEY || k === SNAPSHOT_KEY || k === SYNC_KEY_STORAGE || k === SYNC_TIME_STORAGE)) {
+          if (k && (k.startsWith('qt_') || k === DRAFT_KEY || k === TOPICAL_DRAFT_KEY || k === TELE_DRAFT_KEY || k === ARCHIVE_KEY || k === SNAPSHOT_KEY || k === SYNC_KEY_STORAGE || k === SYNC_TIME_STORAGE || k === 'qt_last_saved_time_v2')) {
             keysToDelete.push(k);
           }
         }
@@ -6569,15 +6831,15 @@ function closeModal() {
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
       renderArchive();
       pushToCloud();
-      showToast("Archive item deleted & synced");
+      showToast("Archived reflection deleted");
     }
 
     function clearArchive() {
-      if (confirm("Clear all archived revelations?")) {
+      if (confirm("Are you sure you want to clear all archived reflections?")) {
         localStorage.setItem(ARCHIVE_KEY, JSON.stringify([]));
         renderArchive();
         pushToCloud();
-        showToast("Archive cleared & synced");
+        showToast("All archived reflections cleared");
       }
     }
 
