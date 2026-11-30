@@ -866,6 +866,51 @@
       gap: 0.75rem;
       flex-wrap: wrap;
     }
+    .archive-meta-head {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.2rem;
+    }
+    .archive-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.12rem 0.48rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .archive-tag.is-micro {
+      color: var(--gold);
+      border-color: var(--border-accent);
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .archive-tag.is-topical {
+      color: var(--info);
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .archive-tag.is-tele {
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+    }
+    body.theme-light .archive-tag.is-topical,
+    body.theme-sepia .archive-tag.is-topical,
+    body.theme-light .archive-tag.is-tele,
+    body.theme-sepia .archive-tag.is-tele {
+      color: var(--text);
+    }
     .archive-ref {
       font-weight: 600;
       font-size: 0.9rem;
@@ -3072,11 +3117,43 @@
 
     function normalizeArchiveEntry(raw) {
       if (!raw || typeof raw !== 'object' || typeof raw.content !== 'string') return null;
-      return {
+      const validTypes = ['micro', 'topical', 'tele'];
+      const studyType = (typeof raw.studyType === 'string' && validTypes.includes(raw.studyType)) ? raw.studyType : '';
+      const entry = {
         id: Number(raw.id) || Date.now(),
         date: typeof raw.date === 'string' && raw.date ? raw.date : new Date().toISOString(),
         ref: typeof raw.ref === 'string' && raw.ref.trim() ? raw.ref.trim() : 'Quiet Time Study',
         content: raw.content
+      };
+      if (studyType) entry.studyType = studyType;
+      return entry;
+    }
+
+    function getArchiveEntryMeta(item) {
+      const ref = (item && typeof item.ref === 'string') ? item.ref.trim() : '';
+      const content = (item && typeof item.content === 'string') ? item.content : '';
+      const explicitType = item && item.studyType;
+      if (explicitType === 'topical' || ref.startsWith('🏷️ Topic:') || /^#{1,2}\s*Topical Study\b/im.test(content)) {
+        return {
+          type: 'topical',
+          tagIcon: '🏷️',
+          tagLabel: 'Topical',
+          displayRef: ref.replace(/^🏷️\s*Topic:\s*/i, '').trim() || 'Topical Study'
+        };
+      }
+      if (explicitType === 'tele' || ref.startsWith('📜 Book:') || /^#{1,2}\s*Telescopic Study\b/im.test(content)) {
+        return {
+          type: 'tele',
+          tagIcon: '📜',
+          tagLabel: 'Telescopic',
+          displayRef: ref.replace(/^📜\s*Book:\s*/i, '').trim() || 'Book Study'
+        };
+      }
+      return {
+        type: 'micro',
+        tagIcon: '🔬',
+        tagLabel: 'Microscopic',
+        displayRef: ref.replace(/^🔬\s*(?:Microscopic:\s*)?/i, '').trim() || 'Quiet Time Study'
       };
     }
 
@@ -6139,7 +6216,8 @@ function openRestoreModal() {
         const content = document.getElementById('modalContent');
         const tabsBar = document.getElementById('fullSheetTabsBar');
         const d = new Date(found.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const safeRef = found.ref || 'Quiet Time Study';
+        const meta = getArchiveEntryMeta(found);
+        const safeRef = meta.displayRef;
         const renderedHtml = parseMarkdown(found.content || '');
 
         activeArchivePreview = {
@@ -6151,7 +6229,7 @@ function openRestoreModal() {
         };
         if (tabsBar) tabsBar.style.display = 'none';
 
-        let headerHtml = '<div style="margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border);"><div style="font-family:var(--font-head); font-size:1.2rem; color:var(--gold); font-weight:700;">' + escapeCatalystHtml(safeRef) + '</div><div style="font-size:0.75rem; color:var(--text-muted);">Recorded ' + escapeCatalystHtml(d) + '</div></div>';
+        let headerHtml = '<div style="margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border);"><div class="archive-meta-head"><span class="archive-tag is-' + meta.type + '"><span aria-hidden="true">' + meta.tagIcon + '</span> ' + meta.tagLabel + '</span><span style="font-family:var(--font-head); font-size:1.2rem; color:var(--gold); font-weight:700;">' + escapeCatalystHtml(safeRef) + '</span></div><div style="font-size:0.75rem; color:var(--text-muted);">Recorded ' + escapeCatalystHtml(d) + '</div></div>';
 
         content.innerHTML = headerHtml + '<div class="presentation-sheet-body">' + renderedHtml + '</div>';
         modal.classList.add('open');
@@ -6776,6 +6854,7 @@ function closeModal() {
       archive.unshift({
         id: Date.now(),
         date: new Date().toISOString(),
+        studyType: 'micro',
         ref: currentScripture.reference || 'Quiet Time Study',
         content: val
       });
@@ -6814,11 +6893,15 @@ function closeModal() {
       }
       archive.forEach(item => {
         const d = new Date(item.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+        const meta = getArchiveEntryMeta(item);
         const row = document.createElement('div');
         row.className = 'archive-row';
         row.innerHTML = `
           <div>
-            <div class="archive-ref">${escapeCatalystHtml(item.ref)}</div>
+            <div class="archive-meta-head">
+              <span class="archive-tag is-${meta.type}"><span aria-hidden="true">${meta.tagIcon}</span> ${meta.tagLabel}</span>
+              <span class="archive-ref">${escapeCatalystHtml(meta.displayRef)}</span>
+            </div>
             <div class="archive-date">${escapeCatalystHtml(d)}</div>
           </div>
           <div class="archive-actions">
@@ -6836,8 +6919,8 @@ function closeModal() {
       const found = archive.find(i => i.id === id);
       if (!found) return;
 
-      const ref = found.ref || '';
-      if (ref.startsWith('🏷️ Topic:')) {
+      const meta = getArchiveEntryMeta(found);
+      if (meta.type === 'topical') {
         const area = document.getElementById('topicalJournalText');
         const editor = document.getElementById('topicalJournalEditor');
         if (area) area.value = found.content;
@@ -6845,7 +6928,7 @@ function closeModal() {
         localStorage.setItem(TOPICAL_DRAFT_KEY, found.content);
         switchMainTab('topicalTab', document.getElementById('navTopical'));
         showToast("Loaded archived Topical study");
-      } else if (ref.startsWith('📜 Book:')) {
+      } else if (meta.type === 'tele') {
         const area = document.getElementById('teleJournalText');
         const editor = document.getElementById('teleJournalEditor');
         if (area) area.value = found.content;
@@ -7564,6 +7647,7 @@ function closeModal() {
       archive.unshift({
         id: Date.now(),
         date: new Date().toISOString(),
+        studyType: 'topical',
         ref: "🏷️ Topic: " + topic,
         content: val
       });
@@ -7633,6 +7717,7 @@ function closeModal() {
       archive.unshift({
         id: Date.now(),
         date: new Date().toISOString(),
+        studyType: 'tele',
         ref: "📜 Book: " + book,
         content: val
       });
