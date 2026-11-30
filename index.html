@@ -5164,15 +5164,21 @@
       };
     }
 
-    function applyStudyState(data, { mergeArchive = false } = {}) {
+    function applyStudyState(data, { mergeArchive = false, refreshDate = false } = {}) {
       if (!data || typeof data !== 'object') return;
 
       if (data.draft !== undefined) {
+        const draftToApply = typeof refreshJournalHeadingDate === 'function'
+          ? refreshJournalHeadingDate(data.draft, { forceOnAnyHeading: refreshDate })
+          : data.draft;
         const noteArea = document.getElementById('journalText');
         const noteEditor = document.getElementById('journalEditor');
-        if (noteArea) noteArea.value = data.draft;
-        if (noteEditor) noteEditor.innerHTML = parseMarkdown(data.draft);
-        localStorage.setItem(DRAFT_KEY, data.draft);
+        if (noteArea) noteArea.value = draftToApply;
+        if (noteEditor) noteEditor.innerHTML = parseMarkdown(draftToApply);
+        localStorage.setItem(DRAFT_KEY, draftToApply);
+        if (draftToApply !== data.draft && typeof debounceCloudSync === 'function') {
+          debounceCloudSync();
+        }
       }
 
       if (data.topicalDraft !== undefined) {
@@ -5268,7 +5274,7 @@
     }
 
     // Pull from cloud ONLY if this device has connected a private sync key
-    async function pullFromCloud(silent = false) {
+    async function pullFromCloud(silent = false, { refreshDate = false } = {}) {
       if (!cloudSyncId || isSyncing) return;
       isSyncing = true;
       updateSyncUiState('syncing');
@@ -5288,7 +5294,7 @@
             const isLocalDefault = !localDraft.trim() || localDraft.trim() === getDefaultTemplate().trim();
 
             if (remote.updatedAt > localSyncTime || (localSyncTime === 0 && isLocalDefault)) {
-              applyStudyState(remote, { mergeArchive: true });
+              applyStudyState(remote, { mergeArchive: true, refreshDate });
               localStorage.setItem(SYNC_TIME_STORAGE, String(remote.updatedAt));
               if (!silent) showToast("☁️ Synced with your private cloud notebook");
             }
@@ -5588,7 +5594,7 @@
 
       if (cloudSyncId) {
         updateSyncUiState('connected');
-        await pullFromCloud(true);
+        await pullFromCloud(true, { refreshDate: isPageReload() });
       } else {
         updateSyncUiState('local');
       }
@@ -5603,6 +5609,36 @@
       });
     }
 
+    function isPageReload() {
+      try {
+        if (typeof performance !== 'undefined') {
+          if (typeof performance.getEntriesByType === 'function') {
+            const nav = performance.getEntriesByType('navigation')[0];
+            if (nav && nav.type) return nav.type === 'reload';
+          }
+          if (performance.navigation && typeof performance.navigation.type === 'number') {
+            return performance.navigation.type === 1;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function getTodayQuietTimeDate() {
+      return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function refreshJournalHeadingDate(text, { forceOnAnyHeading = false } = {}) {
+      if (typeof text !== 'string' || !text.trim()) return text;
+      const today = getTodayQuietTimeDate();
+      const isStarterOnly = /^#\s*Quiet Time\s*[—–-]\s*[^\r\n]+$/i.test(text.trim());
+      if (!forceOnAnyHeading && !isStarterOnly) return text;
+      return text.replace(/^(\s*#\s*Quiet Time\s*[—–-]\s*)([^\r\n]+)/i, (full, prefix, suffix) => {
+        if (!/\d/.test(suffix) && !isStarterOnly) return full;
+        return prefix + today;
+      });
+    }
+
     let snapshotTimer = null;
     function loadSavedJournal() {
       const saved = localStorage.getItem(DRAFT_KEY);
@@ -5612,13 +5648,19 @@
       if (!textToLoad || textToLoad.startsWith('# Quiet Time Revelation') || textToLoad.startsWith('# QT —') || textToLoad.startsWith('# QT -')) {
         textToLoad = getDefaultTemplate();
         localStorage.setItem(DRAFT_KEY, textToLoad);
+      } else {
+        const refreshed = refreshJournalHeadingDate(textToLoad, { forceOnAnyHeading: isPageReload() });
+        if (refreshed !== textToLoad) {
+          textToLoad = refreshed;
+          localStorage.setItem(DRAFT_KEY, textToLoad);
+          if (typeof debounceCloudSync === 'function') debounceCloudSync();
+        }
       }
       if (area) area.value = textToLoad;
       if (editor) editor.innerHTML = parseMarkdown(textToLoad);
     }
-function getDefaultTemplate() {
-      const d = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      return "# Quiet Time — " + d + "\n\n";
+    function getDefaultTemplate() {
+      return "# Quiet Time — " + getTodayQuietTimeDate() + "\n\n";
     }
 
     function debounceSnapshot(text) {
