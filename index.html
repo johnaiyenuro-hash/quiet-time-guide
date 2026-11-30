@@ -287,6 +287,15 @@
       padding: 0.1rem 0.35rem;
       margin-right: 0.45rem;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .verse-num-badge:hover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.14);
+    }
+    .verse-num-badge.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.2);
     }
     .verse-word {
       cursor: pointer;
@@ -3168,28 +3177,37 @@
       };
 
       if (hasPassage) {
-        // If we have parsed multi-verse breakdown
+        const createVerseBadge = (v) => {
+          const vRef = getVerseRef(v.verse, v);
+          const badge = document.createElement('button');
+          badge.type = 'button';
+          badge.className = 'verse-num-badge';
+          badge.textContent = 'v.' + v.verse;
+          badge.dataset.verseNum = String(v.verse);
+          badge.dataset.verseRef = vRef;
+          badge.onclick = () => onVerseNumberBadgeClick(v, badge);
+          return badge;
+        };
+
+        // If we have parsed verse breakdown (multi-verse or single-verse)
         if (currentScripture.verses && currentScripture.verses.length > 1) {
           currentScripture.verses.forEach(v => {
             const p = document.createElement('p');
             p.style.marginBottom = '0.5rem';
-
-            const badge = document.createElement('button');
-            badge.type = 'button';
-            badge.className = 'verse-num-badge' + (activeTargetVerse.includes(':' + v.verse) ? ' active' : '');
-            badge.textContent = 'v.' + v.verse;
-            badge.title = 'Click to focus reflection questions on verse ' + v.verse;
-            badge.onclick = () => setTargetVerse(getVerseRef(v.verse));
-            p.appendChild(badge);
-
+            p.appendChild(createVerseBadge(v));
             appendTokenizedVerse(p, v.text.trim());
             container.appendChild(p);
           });
+        } else if (currentScripture.verses && currentScripture.verses.length === 1 && currentScripture.verses[0] && currentScripture.verses[0].verse != null) {
+          const v = currentScripture.verses[0];
+          container.appendChild(createVerseBadge(v));
+          appendTokenizedVerse(container, (v.text || currentScripture.text || '').trim());
         } else {
           appendTokenizedVerse(container, currentScripture.text);
         }
       }
 
+      syncVerseDisplayForActiveTab();
       updateTargetVerseOptions();
       if (typeof renderQuickPassages === 'function') {
         renderQuickPassages();
@@ -3202,22 +3220,86 @@
       }
     }
 
-    function getVerseRef(vNum) {
-      const match = currentScripture.reference.match(/^(.+?)\s*\d+[:\.]/);
+    function getVerseRef(vNum, vObj) {
+      if (vObj && vObj.book_name && vObj.chapter != null) {
+        return vObj.book_name + ' ' + vObj.chapter + ':' + vNum;
+      }
+      const ref = (currentScripture && currentScripture.reference) ? currentScripture.reference.trim() : '';
+      const match = ref.match(/^(.+?)\s*\d+[:\.]/);
       if (match) {
         const bookChap = match[0];
         return bookChap + vNum;
       }
-      return currentScripture.reference + ' (v.' + vNum + ')';
+      if (/^.+?\s+\d+$/.test(ref)) {
+        return ref + ':' + vNum;
+      }
+      return ref ? (ref + ' (v.' + vNum + ')') : ('v.' + vNum);
+    }
+
+    function onVerseNumberBadgeClick(v, badge) {
+      const vRef = getVerseRef(v.verse, v);
+      if (currentActiveTabId === 'telescopicTab') {
+        insertVerseToTeleTheme(vRef, v.text, badge);
+        return;
+      }
+      setTargetVerse(vRef);
+    }
+
+    function insertVerseToTeleTheme(vRef, vText) {
+      const themeInput = document.getElementById('teleTheme');
+      if (!themeInput) return;
+      const cleanText = String(vText || '').trim().replace(/\s+/g, ' ');
+      const ver = (currentScripture && currentScripture.version)
+        ? ' (' + currentScripture.version.toUpperCase() + ')'
+        : '';
+      const entry = cleanText ? (vRef + ver + ' — "' + cleanText + '"') : (vRef + ver);
+      const existing = themeInput.value || '';
+      const existingLines = existing.split(/\r?\n/).map(line => line.trim());
+      if (existingLines.includes(entry)) {
+        themeInput.focus();
+        showToast(vRef + " is already in Central Theme & Anchor Passages");
+        return;
+      }
+      themeInput.value = existing.trim()
+        ? (existing.replace(/\s+$/, '') + '\n' + entry)
+        : entry;
+      themeInput.scrollTop = themeInput.scrollHeight;
+      if (typeof onTeleFieldInput === 'function') onTeleFieldInput();
+      showToast("Inserted " + vRef + " into Central Theme & Anchor Passages");
+    }
+
+    function syncVerseDisplayForActiveTab() {
+      const isTele = currentActiveTabId === 'telescopicTab';
+      const hasPassage = Boolean(currentScripture && currentScripture.reference && currentScripture.text && currentScripture.text.trim());
+      const badges = document.querySelectorAll('#verseDisplay .verse-num-badge');
+      const hintEl = document.getElementById('scriptureHint');
+      if (hintEl) {
+        if (!hasPassage) {
+          hintEl.textContent = "Click Select Verse to load a passage or paste your own";
+        } else if (isTele && badges.length > 0) {
+          hintEl.textContent = "Click a word to define · Click a verse number to add to Anchor Passages";
+        } else {
+          hintEl.textContent = "Click any word to meditate & look up definition";
+        }
+      }
+      const teleThemeVal = isTele ? (document.getElementById('teleTheme')?.value || '') : '';
+      badges.forEach(badge => {
+        const vRef = badge.dataset.verseRef || '';
+        const vNum = badge.dataset.verseNum || (badge.textContent || '').replace(/^v\./i, '').trim();
+        if (isTele) {
+          badge.title = 'Click to insert ' + (vRef || ('verse ' + vNum)) + ' into Central Theme & Anchor Passages';
+          badge.classList.toggle('active', Boolean(vRef && teleThemeVal.includes(vRef + ' ')));
+        } else {
+          badge.title = 'Click to focus reflection questions on verse ' + vNum;
+          badge.classList.toggle('active', Boolean(vRef && vRef === activeTargetVerse));
+        }
+      });
     }
 
     function setTargetVerse(ref) {
       activeTargetVerse = ref;
       updateTargetVerseOptions();
-      document.querySelectorAll('#verseDisplay .verse-num-badge').forEach(badge => {
-        const num = (badge.textContent || '').replace(/^v\./i, '').trim();
-        badge.classList.toggle('active', !!num && getVerseRef(num) === activeTargetVerse);
-      });
+      syncVerseDisplayForActiveTab();
       showToast("Questions targeted to: " + ref);
       if (typeof syncMicroCatalystOnVerseChange === 'function') {
         syncMicroCatalystOnVerseChange();
@@ -3240,7 +3322,7 @@
 
       if (currentScripture.verses && currentScripture.verses.length > 1) {
         currentScripture.verses.forEach(v => {
-          options.push(getVerseRef(v.verse));
+          options.push(getVerseRef(v.verse, v));
         });
       }
 
@@ -3286,7 +3368,7 @@
 
       let text = "\n\n## Passage Study: " + currentScripture.reference + "\n";
       currentScripture.verses.forEach(v => {
-        const vRef = getVerseRef(v.verse);
+        const vRef = getVerseRef(v.verse, v);
         text += "\n### 📖 " + vRef + "\n\"" + v.text.trim().replace(/\s+/g, ' ') + "\"\n\n";
       });
 
@@ -6520,6 +6602,9 @@ function closeModal() {
         el.classList.add('active');
         el.setAttribute('aria-selected', 'true');
       }
+      if (typeof syncVerseDisplayForActiveTab === 'function') {
+        syncVerseDisplayForActiveTab();
+      }
       if (typeof renderQuickPassages === 'function') {
         renderQuickPassages();
       }
@@ -6964,6 +7049,7 @@ function closeModal() {
           localStorage.setItem(TELE_DRAFT_KEY, nextTpl);
         }
       }
+      if (typeof syncVerseDisplayForActiveTab === 'function') syncVerseDisplayForActiveTab();
       if (typeof debounceCloudSync === 'function') debounceCloudSync();
     }
 
@@ -7637,7 +7723,7 @@ function closeModal() {
       const baseText = (currentScripture && currentScripture.text) || '';
       if (activeTargetVerse && activeTargetVerse !== baseRef) {
         if (currentScripture && Array.isArray(currentScripture.verses) && currentScripture.verses.length > 0) {
-          const matched = currentScripture.verses.find(v => getVerseRef(v.verse) === activeTargetVerse);
+          const matched = currentScripture.verses.find(v => getVerseRef(v.verse, v) === activeTargetVerse);
           if (matched && matched.text) {
             return {
               reference: activeTargetVerse,
