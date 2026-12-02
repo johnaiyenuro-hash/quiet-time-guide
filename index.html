@@ -3149,11 +3149,12 @@
           displayRef: ref.replace(/^📜\s*Book:\s*/i, '').trim() || 'Book Study'
         };
       }
+      const firstNoteRef = getFirstScriptureRefFromNote(content);
       return {
         type: 'micro',
         tagIcon: '🔬',
         tagLabel: 'Microscopic',
-        displayRef: ref.replace(/^🔬\s*(?:Microscopic:\s*)?/i, '').trim() || 'Quiet Time Study'
+        displayRef: firstNoteRef || ref.replace(/^🔬\s*(?:Microscopic:\s*)?/i, '').trim() || 'Quiet Time Study'
       };
     }
 
@@ -4499,47 +4500,70 @@
 
     function extractVerseRefsFromText(text) {
       if (!text || typeof text !== 'string') return [];
+      const normalizedText = text.replace(/&nbsp;/gi, ' ');
       const { lookup, inlineRegex } = getQuickPassageMatchers();
-      const found = [];
-      const seen = new Set();
+      const matches = [];
 
-      const addRef = (canonical) => {
+      const recordMatch = (index, canonical) => {
         if (!canonical) return;
-        const key = canonical.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          found.push(canonical);
-        }
+        matches.push({ index, canonical });
       };
 
       // 1. Explicit inserted scripture headers (also supports chapter-only refs like "Psalm 23")
       const headerPatterns = [
         /(?:>\s*)?\*\*([^*\n]+?)\s*\([^()\n]{2,20}\)\*\*/g,
-        /^#{2,3}\s+(?:📖\s*|Passage Study:\s*|Microscopic Study:\s*)([^\n]+)/gim
+        /^#{2,3}\s+(?:📖\s*|Passage Study:\s*|Microscopic Study:\s*|🔬\s*13 Analytical Questions\s*[—–-]\s*|💡\s*Meditation Reflections\s*[—–-]\s*)([^\n]+)/gim,
+        /^###\s+Word Study:\s*"[^"\n]+"\s*\(([^()\n]+)\)/gim
       ];
       headerPatterns.forEach(pat => {
         let hm;
-        while ((hm = pat.exec(text)) !== null) {
+        while ((hm = pat.exec(normalizedText)) !== null) {
           const candidate = hm[1].replace(/\s*\([^)]*\)\s*$/, '').trim();
           const norm = normalizeBibleRefForChip(candidate);
-          if (norm) addRef(norm);
+          if (norm) recordMatch(hm.index, norm);
         }
       });
 
       // 2. Inline verse references anywhere in the notes (e.g. "John 3:16", "1 Cor. 13:4-7")
       inlineRegex.lastIndex = 0;
       let im;
-      while ((im = inlineRegex.exec(text)) !== null) {
+      while ((im = inlineRegex.exec(normalizedText)) !== null) {
         const rawBookKey = im[1].toLowerCase().replace(/\s+/g, ' ').trim();
         const book = lookup[rawBookKey] || lookup[rawBookKey.replace(/\s+/g, '')];
         if (!book) continue;
         const chapter = im[2];
         const startVerse = im[3];
         const endVerse = im[4];
-        addRef(book + ' ' + chapter + ':' + startVerse + (endVerse ? '-' + endVerse : ''));
+        recordMatch(im.index, book + ' ' + chapter + ':' + startVerse + (endVerse ? '-' + endVerse : ''));
       }
 
+      matches.sort((a, b) => a.index - b.index);
+
+      const found = [];
+      const seen = new Set();
+      matches.forEach(({ canonical }) => {
+        const key = canonical.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          found.push(canonical);
+        }
+      });
+
       return found;
+    }
+
+    function getFirstScriptureRefFromNote(content) {
+      if (!content || typeof content !== 'string') return '';
+      // Ignore the standard Opening Prayer boilerplate (Ps 119:18) when other scriptures exist in the note
+      const withoutOpeningPrayer = content
+        .replace(/###\s*🙏\s*Opening Prayer[\t ]*\r?\n(?:>\s*[^\n]*Ps(?:alm)?\s*119:18[^\n]*\r?\n?)?/gi, '\n')
+        .replace(/^>\s*"?Lord,\s*open thou mine eyes[^\n]*119:18[^\n]*$/gim, '');
+
+      const primaryRefs = extractVerseRefsFromText(withoutOpeningPrayer);
+      if (primaryRefs.length > 0) return primaryRefs[0];
+
+      const allRefs = extractVerseRefsFromText(content);
+      return allRefs.length > 0 ? allRefs[0] : '';
     }
 
     function getActiveNotesTextForQuickPassages() {
@@ -6850,12 +6874,13 @@ function closeModal() {
     function saveToArchive() {
       const val = document.getElementById('journalText').value.trim();
       if (!val) return;
+      const firstRef = getFirstScriptureRefFromNote(val);
       const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
       archive.unshift({
         id: Date.now(),
         date: new Date().toISOString(),
         studyType: 'micro',
-        ref: currentScripture.reference || 'Quiet Time Study',
+        ref: firstRef || currentScripture.reference || 'Quiet Time Study',
         content: val
       });
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
