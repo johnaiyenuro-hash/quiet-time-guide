@@ -3091,6 +3091,39 @@
         { step: "Step 6", ref: "Exodus 34:1", title: "Write Down Revelations", desc: "Revelations written down are remembered and practiced. Record what God spoke to you in the Journal Studio on the right." },
         { step: "Step 7", ref: "1 Thessalonians 5:17", title: "Conclude in Prayer", desc: "Convert your written revelations into real prayer petitions. Pray over the commands to obey, claim the promises, and spend time listening in silence.", action: "saveArchive" }
       ],
+      dailyPrayerVerses: [
+        { ref: "Psalm 119:18", verse: "Open thou mine eyes, that I may behold wondrous things out of thy law." },
+        { ref: "Psalm 5:3", verse: "My voice shalt thou hear in the morning, O LORD; in the morning will I direct my prayer unto thee, and will look up." },
+        { ref: "Psalm 143:8", verse: "Cause me to hear thy lovingkindness in the morning; for in thee do I trust: cause me to know the way wherein I should walk; for I lift up my soul unto thee." },
+        { ref: "Psalm 25:4-5", verse: "Shew me thy ways, O LORD; teach me thy paths. Lead me in thy truth, and teach me: for thou art the God of my salvation; on thee do I wait all the day." },
+        { ref: "Psalm 86:11", verse: "Teach me thy way, O LORD; I will walk in thy truth: unite my heart to fear thy name." },
+        { ref: "Psalm 119:105", verse: "Thy word is a lamp unto my feet, and a light unto my path." },
+        { ref: "James 1:5", verse: "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him." },
+        { ref: "Jeremiah 33:3", verse: "Call unto me, and I will answer thee, and shew thee great and mighty things, which thou knowest not." },
+        { ref: "Psalm 119:125", verse: "I am thy servant; give me understanding, that I may know thy testimonies." },
+        { ref: "Psalm 27:8", verse: "When thou saidst, Seek ye my face; my heart said unto thee, Thy face, LORD, will I seek." },
+        { ref: "Psalm 119:12", verse: "Blessed art thou, O LORD: teach me thy statutes." },
+        { ref: "Psalm 119:33", verse: "Teach me, O LORD, the way of thy statutes; and I shall keep it unto the end." },
+        { ref: "Psalm 119:34", verse: "Give me understanding, and I shall keep thy law; yea, I shall observe it with my whole heart." },
+        { ref: "Psalm 119:73", verse: "Thy hands have made me and fashioned me: give me understanding, that I may learn thy commandments." },
+        { ref: "Psalm 119:130", verse: "The entrance of thy words giveth light; it giveth understanding unto the simple." },
+        { ref: "Psalm 19:14", verse: "Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O LORD, my strength, and my redeemer." },
+        { ref: "Psalm 46:10", verse: "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth." },
+        { ref: "Psalm 51:10", verse: "Create in me a clean heart, O God; and renew a right spirit within me." },
+        { ref: "Psalm 139:23-24", verse: "Search me, O God, and know my heart: try me, and know my thoughts: And see if there be any wicked way in me, and lead me in the way everlasting." },
+        { ref: "Isaiah 50:4", verse: "The Lord GOD hath given me the tongue of the learned, that I should know how to speak a word in season to him that is weary: he wakeneth morning by morning, he wakeneth mine ear to hear as the learned." },
+        { ref: "Lamentations 3:22-23", verse: "It is of the LORD'S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness." },
+        { ref: "Mark 1:35", verse: "And in the morning, rising up a great while before day, he went out, and departed into a solitary place, and there prayed." },
+        { ref: "John 16:13", verse: "Howbeit when he, the Spirit of truth, is come, he will guide you into all truth: for he shall not speak of himself; but whatsoever he shall hear, that shall he speak: and he will shew you things to come." },
+        { ref: "Psalm 43:3", verse: "O send out thy light and thy truth: let them lead me; let them bring me unto thy holy hill, and to thy tabernacles." },
+        { ref: "Psalm 119:133", verse: "Order my steps in thy word: and let not any iniquity have dominion over me." },
+        { ref: "Proverbs 2:6", verse: "For the LORD giveth wisdom: out of his mouth cometh knowledge and understanding." },
+        { ref: "Proverbs 3:5-6", verse: "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths." },
+        { ref: "Hebrews 4:16", verse: "Let us therefore come boldly unto the throne of grace, that we may obtain mercy, and find grace to help in time of need." },
+        { ref: "Psalm 143:10", verse: "Teach me to do thy will; for thou art my God: thy spirit is good; lead me into the land of uprightness." },
+        { ref: "Psalm 90:14", verse: "O satisfy us early with thy mercy; that we may rejoice and be glad all our days." },
+        { ref: "Psalm 27:4", verse: "One thing have I desired of the LORD, that will I seek after; that I may dwell in the house of the LORD all the days of my life, to behold the beauty of the LORD, and to enquire in his temple." }
+      ],
       openingPrayerTemplate: "\n\n### 🙏 Opening Prayer\n> \"Lord, open thou mine eyes, that I may behold wondrous things out of thy law (Ps 119:18). Speak to my heart today; grant me spiritual wisdom and revelation in Christ.\"\n"
     };
 
@@ -3217,22 +3250,46 @@
       });
     }
 
+    function getDailyPrayerVerse(date) {
+      const list = Array.isArray(STUDY_FRAMEWORKS.dailyPrayerVerses) && STUDY_FRAMEWORKS.dailyPrayerVerses.length
+        ? STUDY_FRAMEWORKS.dailyPrayerVerses
+        : null;
+      if (!list) {
+        const step1 = (STUDY_FRAMEWORKS.sevenSteps || [])[0] || {};
+        return {
+          ref: step1.ref || 'Psalm 119:18',
+          verse: step1.verse || 'Open thou mine eyes, that I may behold wondrous things out of thy law.'
+        };
+      }
+      const d = date instanceof Date ? date : new Date();
+      const localDayNumber = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      const idx = ((localDayNumber % list.length) + list.length) % list.length;
+      return list[idx];
+    }
+
     function renderSevenStepsDrawer() {
       const container = document.getElementById('sevenStepsList');
       if (!container) return;
+      const dailyPrayer = getDailyPrayerVerse();
       container.innerHTML = STUDY_FRAMEWORKS.sevenSteps.map(s => {
+        const isOpeningStep = s.action === 'openingPrayer';
+        const stepRef = isOpeningStep && dailyPrayer && dailyPrayer.ref ? dailyPrayer.ref : s.ref;
+        const stepVerse = isOpeningStep && dailyPrayer && dailyPrayer.verse ? dailyPrayer.verse : s.verse;
         let actionHtml = '';
-        if (s.action === 'openingPrayer') {
+        if (isOpeningStep) {
           actionHtml = '<div class="drawer-step-action"><button type="button" class="btn btn-sm" onclick="appendOpeningPrayer()">+ Add Opening Prayer to Journal</button></div>';
         } else if (s.action === 'concordance') {
           actionHtml = '<div class="drawer-step-action"><button type="button" class="btn btn-sm" onclick="openConcordanceForWord()">📖 Look up in Concordance</button></div>';
         } else if (s.action === 'saveArchive') {
           actionHtml = '<div class="drawer-step-action"><button type="button" class="btn btn-primary btn-sm" onclick="saveActiveTabToArchive(); closeSevenStepsDrawer();">Archive This Quiet Time</button></div>';
         }
+        const metaText = isOpeningStep
+          ? escapeCatalystHtml(s.step) + ' &bull; Today&rsquo;s Verse &bull; ' + escapeCatalystHtml(stepRef)
+          : escapeCatalystHtml(s.step) + ' &bull; ' + escapeCatalystHtml(stepRef);
         return '<div class="drawer-step-item">' +
-          '<div class="drawer-step-meta">' + escapeCatalystHtml(s.step) + ' &bull; ' + escapeCatalystHtml(s.ref) + '</div>' +
+          '<div class="drawer-step-meta">' + metaText + '</div>' +
           '<div class="drawer-step-title">' + escapeCatalystHtml(s.title) + '</div>' +
-          (s.verse ? '<div class="drawer-step-verse">&ldquo;' + escapeCatalystHtml(s.verse) + '&rdquo;</div>' : '') +
+          (stepVerse ? '<div class="drawer-step-verse">&ldquo;' + escapeCatalystHtml(stepVerse) + '&rdquo;</div>' : '') +
           '<div class="drawer-step-desc">' + escapeCatalystHtml(s.desc) + '</div>' +
           actionHtml +
         '</div>';
@@ -3265,8 +3322,13 @@
             TOPICAL_DIMS = STUDY_FRAMEWORKS.topicalDimensions;
             renderTopical();
           }
+          if (fw && Array.isArray(fw.dailyPrayerVerses) && fw.dailyPrayerVerses.length) {
+            STUDY_FRAMEWORKS.dailyPrayerVerses = fw.dailyPrayerVerses;
+          }
           if (fw && Array.isArray(fw.sevenSteps) && fw.sevenSteps.length) {
             STUDY_FRAMEWORKS.sevenSteps = fw.sevenSteps;
+            renderSevenStepsDrawer();
+          } else if (fw && Array.isArray(fw.dailyPrayerVerses) && fw.dailyPrayerVerses.length) {
             renderSevenStepsDrawer();
           }
           if (fw && typeof fw.openingPrayerTemplate === 'string') {
@@ -3308,7 +3370,7 @@
       initSavedTheme();
       initAccessibleTooltips();
       renderFormatToolbars();
-      renderSevenStepsDrawer();
+      openSevenStepsDrawer();
       initKeyboardFormatShortcuts();
       initVerseInputAutocomplete();
       initSeparateDrafts();
@@ -4554,9 +4616,9 @@
 
     function getFirstScriptureRefFromNote(content) {
       if (!content || typeof content !== 'string') return '';
-      // Ignore the standard Opening Prayer boilerplate (Ps 119:18) when other scriptures exist in the note
+      // Ignore the Opening Prayer boilerplate block when other scriptures exist in the note
       const withoutOpeningPrayer = content
-        .replace(/###\s*🙏\s*Opening Prayer[\t ]*\r?\n(?:>\s*[^\n]*Ps(?:alm)?\s*119:18[^\n]*\r?\n?)?/gi, '\n')
+        .replace(/###\s*🙏\s*Opening Prayer[\t ]*\r?\n(?:>\s*[^\n]*\r?\n?)*/gi, '\n')
         .replace(/^>\s*"?Lord,\s*open thou mine eyes[^\n]*119:18[^\n]*$/gim, '');
 
       const primaryRefs = extractVerseRefsFromText(withoutOpeningPrayer);
@@ -7168,11 +7230,16 @@ function closeModal() {
     // SEVEN STEPS PULL-OUT DRAWER & OPENING PRAYER
     // ==========================================
     function appendOpeningPrayer() {
-      appendJournal(STUDY_FRAMEWORKS.openingPrayerTemplate);
+      const daily = getDailyPrayerVerse();
+      const prayerBlock = (daily && daily.verse && daily.ref)
+        ? '\n\n### 🙏 Opening Prayer\n> "' + daily.verse + '" (' + daily.ref + ') — Lord, speak to my heart today; grant me spiritual wisdom and revelation in Christ.\n'
+        : STUDY_FRAMEWORKS.openingPrayerTemplate;
+      appendJournal(prayerBlock);
       showToast("Opening prayer added to notes");
     }
 
     function openSevenStepsDrawer() {
+      renderSevenStepsDrawer();
       document.getElementById('sevenStepsDrawerBackdrop').classList.add('open');
       document.getElementById('sevenStepsDrawer').classList.add('open');
     }
