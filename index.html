@@ -741,6 +741,7 @@
       display: flex;
       gap: 0.35rem;
       align-items: center;
+      flex-wrap: wrap;
     }
     .studio-footer {
       display: flex;
@@ -1164,6 +1165,69 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.15rem 1.25rem;
+    }
+    .studio-size-btn.is-expanded {
+      background: var(--gold-soft);
+      border-color: var(--border-accent);
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .studio-resize-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      margin: 0.35rem -1.25rem -1.15rem;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+      flex-shrink: 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+      transition: background 0.15s ease;
+    }
+    .studio-resize-grip {
+      width: 44px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--border);
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+    .studio-resize-handle:hover .studio-resize-grip,
+    .studio-resize-handle:focus-visible .studio-resize-grip,
+    .studio-resize-handle.is-dragging .studio-resize-grip {
+      background: var(--gold);
+      width: 64px;
+    }
+    .studio-resize-handle:focus-visible {
+      outline: 1px solid var(--gold);
+      outline-offset: -2px;
+    }
+
+    /* Expanded Notes Box Sizes */
+    body.notes-size-wide .study-grid {
+      grid-template-columns: minmax(300px, 0.7fr) minmax(0, 1.3fr);
+    }
+    body.notes-size-wide .studio-panel {
+      height: clamp(580px, calc(100vh - 104px), 980px);
+      max-height: calc(100vh - 84px);
+    }
+    body.notes-size-full .study-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    body.notes-size-full .study-right {
+      position: static;
+      order: -1;
+    }
+    body.notes-size-full .studio-panel {
+      height: clamp(620px, calc(100vh - 165px), 1080px);
+      max-height: none;
+    }
+    body.notes-height-custom .studio-panel {
+      height: var(--notes-custom-height);
+      max-height: none;
+    }
+    body.notes-height-tall .study-right {
+      position: static;
     }
     .view-switcher {
       display: flex;
@@ -2059,6 +2123,14 @@
       .study-right { position: static; }
       .studio-panel { height: auto; max-height: none; min-height: 420px; }
       .unified-editor { min-height: 320px; max-height: 60vh; }
+      body.notes-size-wide .study-grid,
+      body.notes-size-full .study-grid { grid-template-columns: minmax(0, 1fr); }
+      body.notes-size-wide .studio-panel { height: auto; max-height: none; min-height: 540px; }
+      body.notes-size-wide .unified-editor { min-height: 400px; max-height: 75vh; }
+      body.notes-size-full .studio-panel { height: auto; max-height: none; min-height: 680px; }
+      body.notes-size-full .unified-editor { min-height: 520px; max-height: none; }
+      body.notes-height-custom .studio-panel { height: var(--notes-custom-height); min-height: 360px; max-height: none; }
+      body.notes-height-custom .unified-editor { min-height: 0; max-height: none; }
     }
     @media (max-width: 640px) {
       body { overflow-x: clip; }
@@ -2561,6 +2633,7 @@
               <div class="studio-actions">
                 <button type="button" class="btn btn-sm" onclick="insertCurrentScripture()" title="Insert scripture into notes">+ Scripture</button>
                 <button type="button" class="btn btn-sm" onclick="copyNotesForWhatsApp()" title="Copy formatted Quiet Time notes ready to share on WhatsApp or chat">💬 Share QT</button>
+                <button type="button" class="btn btn-sm studio-size-btn" data-notes-size-btn onclick="cycleNotesBoxSize()" title="Increase notes box size (Standard → Wide → Full Width)" aria-label="Increase notes box size" aria-pressed="false">⤢ Expand</button>
                 <button type="button" class="btn btn-sm" onclick="resetMicroStudy()" title="Reset Microscopic notes and all 13 questions to default">↺ Reset All</button>
               </div>
             </div>
@@ -2573,6 +2646,9 @@
             <div class="studio-footer">
               <button type="button" class="btn btn-gold-outline studio-save-btn" id="bottomSaveBtn" data-default-label="💾 Save Reflection" onclick="manualSaveCloud()">💾 Save Reflection</button>
               <button type="button" class="btn studio-archive-btn" onclick="saveToArchive()">+ Add to Archive</button>
+            </div>
+            <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
+              <span class="studio-resize-grip" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -2662,6 +2738,7 @@
               <div class="studio-actions">
                 <button type="button" class="btn btn-sm" onclick="insertCurrentScriptureToTopical()" title="Insert scripture into topical notes">+ Scripture</button>
                 <button type="button" class="btn btn-sm" onclick="copyNotesForWhatsApp()" title="Copy formatted Quiet Time notes ready to share on WhatsApp or chat">💬 Share QT</button>
+                <button type="button" class="btn btn-sm studio-size-btn" data-notes-size-btn onclick="cycleNotesBoxSize()" title="Increase notes box size (Standard → Wide → Full Width)" aria-label="Increase notes box size" aria-pressed="false">⤢ Expand</button>
                 <button type="button" class="btn btn-sm" onclick="resetTopicalStudy()" title="Reset Topical notes and all 6 aspects to default">↺ Reset All</button>
               </div>
             </div>
@@ -2674,6 +2751,9 @@
             <div class="studio-footer">
               <button type="button" class="btn btn-gold-outline studio-save-btn" id="topicalBottomSaveBtn" data-default-label="💾 Save Topical Note" onclick="manualSaveCloud()">💾 Save Topical Note</button>
               <button type="button" class="btn studio-archive-btn" onclick="saveTopicalToArchive()">+ Archive Note</button>
+            </div>
+            <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
+              <span class="studio-resize-grip" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -2727,6 +2807,7 @@
               <div class="studio-actions">
                 <button type="button" class="btn btn-sm" onclick="insertCurrentScriptureToTele()" title="Insert scripture into telescopic notes">+ Scripture</button>
                 <button type="button" class="btn btn-sm" onclick="copyNotesForWhatsApp()" title="Copy formatted Quiet Time notes ready to share on WhatsApp or chat">💬 Share QT</button>
+                <button type="button" class="btn btn-sm studio-size-btn" data-notes-size-btn onclick="cycleNotesBoxSize()" title="Increase notes box size (Standard → Wide → Full Width)" aria-label="Increase notes box size" aria-pressed="false">⤢ Expand</button>
                 <button type="button" class="btn btn-sm" onclick="resetTeleStudy()" title="Reset Telescopic notes and outline fields to default">↺ Reset All</button>
               </div>
             </div>
@@ -2739,6 +2820,9 @@
             <div class="studio-footer">
               <button type="button" class="btn btn-gold-outline studio-save-btn" id="teleBottomSaveBtn" data-default-label="💾 Save Telescopic Note" onclick="manualSaveCloud()">💾 Save Telescopic Note</button>
               <button type="button" class="btn studio-archive-btn" onclick="saveTeleToArchive()">+ Archive Note</button>
+            </div>
+            <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
+              <span class="studio-resize-grip" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -3366,10 +3450,168 @@
       });
     }
 
+    const NOTES_SIZE_MODE_KEY = 'qt_notes_size_mode_v1';
+    const NOTES_CUSTOM_HEIGHT_KEY = 'qt_notes_custom_height_v1';
+    const NOTES_SIZE_ORDER = ['normal', 'wide', 'full'];
+    const NOTES_MIN_HEIGHT = 360;
+    const NOTES_MAX_HEIGHT = 1600;
+    let currentNotesSizeMode = 'normal';
+    let currentNotesCustomHeight = null;
+
+    function getSavedNotesSizeMode() {
+      const saved = localStorage.getItem(NOTES_SIZE_MODE_KEY);
+      return NOTES_SIZE_ORDER.includes(saved) ? saved : 'normal';
+    }
+
+    function getSavedNotesCustomHeight() {
+      const raw = Number(localStorage.getItem(NOTES_CUSTOM_HEIGHT_KEY));
+      if (!Number.isFinite(raw) || raw < NOTES_MIN_HEIGHT || raw > NOTES_MAX_HEIGHT) return null;
+      return Math.round(raw);
+    }
+
+    function syncNotesTallState() {
+      const isDesktop = window.innerWidth > 860;
+      const isTall = Boolean(isDesktop && currentNotesCustomHeight && currentNotesCustomHeight > (window.innerHeight - 100));
+      document.body.classList.toggle('notes-height-tall', isTall);
+    }
+
+    function applyNotesBoxSize(mode, customHeight, { persist = true } = {}) {
+      const safeMode = NOTES_SIZE_ORDER.includes(mode) ? mode : 'normal';
+      const safeHeight = (typeof customHeight === 'number' && Number.isFinite(customHeight))
+        ? Math.round(Math.min(NOTES_MAX_HEIGHT, Math.max(NOTES_MIN_HEIGHT, customHeight)))
+        : null;
+
+      currentNotesSizeMode = safeMode;
+      currentNotesCustomHeight = safeHeight;
+
+      document.body.classList.toggle('notes-size-wide', safeMode === 'wide');
+      document.body.classList.toggle('notes-size-full', safeMode === 'full');
+
+      if (safeHeight !== null) {
+        document.documentElement.style.setProperty('--notes-custom-height', safeHeight + 'px');
+        document.body.classList.add('notes-height-custom');
+      } else {
+        document.documentElement.style.removeProperty('--notes-custom-height');
+        document.body.classList.remove('notes-height-custom');
+      }
+
+      const btnMeta = safeMode === 'wide'
+        ? { label: '⤢ Full', title: 'Expand notes box to full width (currently Wide)', expanded: true }
+        : (safeMode === 'full'
+          ? { label: '⤡ Normal', title: 'Return notes box to standard size (currently Full Width)', expanded: true }
+          : { label: '⤢ Expand', title: 'Increase notes box size (Standard → Wide → Full Width)', expanded: false });
+
+      document.querySelectorAll('[data-notes-size-btn]').forEach(btn => {
+        btn.textContent = btnMeta.label;
+        btn.title = btnMeta.title;
+        btn.setAttribute('aria-label', btnMeta.title);
+        btn.setAttribute('aria-pressed', btnMeta.expanded ? 'true' : 'false');
+        btn.classList.toggle('is-expanded', btnMeta.expanded);
+      });
+
+      syncNotesTallState();
+
+      if (persist) {
+        localStorage.setItem(NOTES_SIZE_MODE_KEY, safeMode);
+        if (safeHeight !== null) {
+          localStorage.setItem(NOTES_CUSTOM_HEIGHT_KEY, String(safeHeight));
+        } else {
+          localStorage.removeItem(NOTES_CUSTOM_HEIGHT_KEY);
+        }
+      }
+    }
+
+    function cycleNotesBoxSize() {
+      const idx = NOTES_SIZE_ORDER.indexOf(currentNotesSizeMode);
+      const nextMode = NOTES_SIZE_ORDER[(idx + 1) % NOTES_SIZE_ORDER.length];
+      // Reset custom dragged height when returning to normal so 1 click restores default size
+      const nextHeight = nextMode === 'normal' ? null : currentNotesCustomHeight;
+      applyNotesBoxSize(nextMode, nextHeight, { persist: true });
+      const labels = {
+        normal: 'Notes box: Standard size',
+        wide: 'Notes box: Wide',
+        full: 'Notes box: Full Width'
+      };
+      showToast(labels[nextMode]);
+    }
+
+    function initNotesBoxResize() {
+      applyNotesBoxSize(getSavedNotesSizeMode(), getSavedNotesCustomHeight(), { persist: false });
+      window.addEventListener('resize', syncNotesTallState);
+
+      document.querySelectorAll('[data-notes-resize-handle]').forEach(handle => {
+        if (handle.dataset.resizeWired === '1') return;
+        handle.dataset.resizeWired = '1';
+
+        let dragging = false;
+        let moved = false;
+        let startY = 0;
+        let startHeight = 0;
+        let latestHeight = null;
+
+        handle.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const panel = handle.closest('.studio-panel');
+          if (!panel) return;
+          e.preventDefault();
+          dragging = true;
+          moved = false;
+          startY = e.clientY;
+          startHeight = panel.getBoundingClientRect().height;
+          latestHeight = Math.round(startHeight);
+          handle.classList.add('is-dragging');
+          try { handle.setPointerCapture(e.pointerId); } catch {}
+        });
+
+        handle.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dy = e.clientY - startY;
+          if (!moved && Math.abs(dy) < 3) return;
+          moved = true;
+          latestHeight = Math.round(Math.min(NOTES_MAX_HEIGHT, Math.max(NOTES_MIN_HEIGHT, startHeight + dy)));
+          applyNotesBoxSize(currentNotesSizeMode, latestHeight, { persist: false });
+        });
+
+        const endDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          handle.classList.remove('is-dragging');
+          try { if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId); } catch {}
+          if (moved && latestHeight !== null) {
+            applyNotesBoxSize(currentNotesSizeMode, latestHeight, { persist: true });
+          }
+        };
+
+        handle.addEventListener('pointerup', endDrag);
+        handle.addEventListener('pointercancel', endDrag);
+
+        handle.addEventListener('dblclick', () => {
+          applyNotesBoxSize(currentNotesSizeMode, null, { persist: true });
+          showToast('Notes box height reset to automatic');
+        });
+
+        handle.addEventListener('keydown', (e) => {
+          const panel = handle.closest('.studio-panel');
+          if (!panel) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const base = currentNotesCustomHeight || Math.round(panel.getBoundingClientRect().height);
+            const delta = e.key === 'ArrowDown' ? 40 : -40;
+            applyNotesBoxSize(currentNotesSizeMode, base + delta, { persist: true });
+          } else if (e.key === 'Home' || e.key === 'Escape') {
+            e.preventDefault();
+            applyNotesBoxSize(currentNotesSizeMode, null, { persist: true });
+            showToast('Notes box height reset to automatic');
+          }
+        });
+      });
+    }
+
     function init() {
       initSavedTheme();
       initAccessibleTooltips();
       renderFormatToolbars();
+      initNotesBoxResize();
       openSevenStepsDrawer();
       initKeyboardFormatShortcuts();
       initVerseInputAutocomplete();
