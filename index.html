@@ -775,6 +775,115 @@
       align-items: center;
       flex-wrap: wrap;
     }
+    .topical-def-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .topical-strongs-btn.is-active {
+      border-color: var(--border-accent);
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .topical-strongs-panel {
+      margin-top: 0.5rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .strongs-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .strongs-panel-title {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+    .strongs-panel-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .strongs-entry {
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .strongs-entry:last-of-type {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .strongs-entry-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.2rem;
+    }
+    .strongs-num-badge {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.08rem 0.42rem;
+    }
+    .strongs-lemma {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .strongs-translit {
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    .strongs-def-text {
+      font-family: var(--font-serif);
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .strongs-panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+    .verse-chip.verse-chip-more {
+      border-style: dashed;
+      border-color: var(--border-accent);
+      color: var(--gold);
+      background: transparent;
+    }
+    .verse-chip.verse-chip-more:hover {
+      background: rgba(212, 175, 55, 0.12);
+    }
     .topical-def-textarea {
       min-height: 58px;
       line-height: 1.5;
@@ -1629,6 +1738,15 @@
       cursor: pointer;
     }
     .spell-ignore-btn:hover { color: var(--text); }
+    .unified-editor .sheet-gap {
+      height: auto !important;
+      min-height: 0.85rem;
+    }
+    .unified-editor * {
+      position: static;
+      float: none;
+      max-width: 100%;
+    }
     .unified-editor h1, .unified-editor h2, .unified-editor h3 {
       font-family: var(--font-head);
       color: var(--text);
@@ -1650,6 +1768,10 @@
     .unified-editor > :first-child:not(h1) { margin-top: 0.9rem; }
     .unified-editor h2 { font-size: 1.25rem; }
     .unified-editor h3 { font-size: 1.12rem; color: var(--gold); }
+    .unified-editor p {
+      margin: 0.35rem 0;
+      line-height: 1.85;
+    }
     .unified-editor blockquote {
       border-left: 1px solid var(--gold);
       background: rgba(212, 175, 55, 0.05);
@@ -2076,6 +2198,39 @@
     }
     .format-btn.btn-hl:hover {
       background: rgba(212, 175, 55, 0.22);
+    }
+
+    /* Floating Selection Formatting Bar */
+    .floating-format-bar {
+      position: fixed;
+      z-index: 215;
+      display: none;
+      align-items: center;
+      gap: 0.2rem;
+      flex-wrap: wrap;
+      max-width: min(560px, calc(100vw - 20px));
+      padding: 0.34rem 0.45rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+    .floating-format-bar.is-open {
+      display: flex;
+      animation: fadeInShelf 0.12s ease;
+    }
+    .floating-format-bar .format-btn {
+      padding: 0.2rem 0.42rem;
+      font-size: 0.78rem;
+      min-height: 26px;
+    }
+    .floating-format-bar .hl-swatches {
+      gap: 0.32rem;
+    }
+    body.theme-light .floating-format-bar,
+    body.theme-sepia .floating-format-bar {
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
     }
 
     /* Note Highlight Styling */
@@ -2682,8 +2837,12 @@
                 <button type="button" class="verse-chip" onclick="selectQuickTopic('Grace')">Grace</button>
               </div>
               <div>
-                <label for="topicalDef" class="field-label">Topic Definition (auto-filled or editable):</label>
+                <div class="topical-def-label-row">
+                  <label for="topicalDef" class="field-label" style="margin-bottom:0;">Topic Definition (auto-filled or editable):</label>
+                  <button type="button" id="topicalStrongsToggleBtn" class="btn btn-sm btn-subtle topical-strongs-btn" onclick="toggleTopicalStrongsView()" aria-expanded="false" aria-controls="topicalStrongsPanel" title="View Strong's Hebrew &amp; Greek lexicon definition for this topic">📖 Strong&rsquo;s Definition</button>
+                </div>
                 <textarea id="topicalDef" class="input-textarea topical-def-textarea" rows="2" placeholder="Dictionary definition loads automatically..."></textarea>
+                <div id="topicalStrongsPanel" class="topical-strongs-panel" style="display:none;" aria-live="polite"></div>
               </div>
               <div id="topicalSuggestedVersesWrap" class="passage-quick-row" style="margin-top:0; display:none;">
                 <span class="meta-label">Suggested Verses:</span>
@@ -3122,6 +3281,7 @@
   </div>
 
   <div id="spellPopover" class="spell-popover" role="dialog" aria-label="Spelling suggestions"></div>
+  <div id="floatingFormatBar" class="floating-format-bar" role="toolbar" aria-label="Text formatting toolbar"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -3132,6 +3292,7 @@
         bibleApiBase: 'https://bible-api.com/',
         bollsChapterBase: 'https://bolls.life/get-chapter/YLT/',
         bollsSearchBase: 'https://bolls.life/search/YLT/?search=',
+        bollsStrongsBase: 'https://bolls.life/dictionary-definition/BDBT/',
         dictionaryApiBase: 'https://api.dictionaryapi.dev/api/v2/entries/en/',
         cloudSyncBase: 'https://extendsclass.com/api/json-storage/bin',
         bibleHubBase: 'https://biblehub.com/',
@@ -3307,7 +3468,7 @@
     }
 
     function renderFormatToolbars() {
-      const markup =
+      const coreInlineMarkup =
         '<button type="button" class="format-btn" onclick="execNoteFormat(\'undo\')" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>' +
         '<button type="button" class="format-btn" onclick="execNoteFormat(\'redo\')" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>' +
         '<span class="toolbar-sep" aria-hidden="true"></span>' +
@@ -3323,15 +3484,34 @@
             '<button type="button" class="hl-swatch-dot dot-rose" onclick="setHighlightColor(\'rose\')" title="Rose (Love)" aria-label="Rose highlight"></button>' +
             '<button type="button" class="hl-swatch-dot dot-amber" onclick="setHighlightColor(\'amber\')" title="Amber (Warning)" aria-label="Amber highlight"></button>' +
           '</div>' +
-        '</div>' +
+        '</div>';
+
+      const fullMarkup =
+        coreInlineMarkup +
         '<div style="flex:1;"></div>' +
         '<button type="button" class="format-btn" onclick="execNoteFormat(\'h3\')" title="Turn the current line into a section title">Make Title</button>' +
         '<button type="button" class="format-btn" onclick="execNoteFormat(\'list\')" title="Insert Bullet Point">• List</button>' +
         '<button type="button" class="format-btn" data-arrange-btn onclick="toggleArrangeNotes()" title="Reorder inserted scriptures, answers, and note sections cleanly">↕ Arrange</button>' +
         '<button type="button" class="format-btn" data-spell-btn onclick="toggleEditorSpellcheck()" title="Highlight misspelled words and show suggestions">✓ Spellcheck</button>';
+
       document.querySelectorAll('[data-format-bar]').forEach(bar => {
-        bar.innerHTML = markup;
+        bar.innerHTML = fullMarkup;
+        bar.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) e.preventDefault();
+        });
       });
+
+      const floatingBar = document.getElementById('floatingFormatBar');
+      if (floatingBar) {
+        floatingBar.innerHTML =
+          coreInlineMarkup +
+          '<span class="toolbar-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="format-btn" onclick="execNoteFormat(\'h3\')" title="Turn the current line into a section title">Make Title</button>' +
+          '<button type="button" class="format-btn" onclick="execNoteFormat(\'list\')" title="Insert Bullet Point">• List</button>';
+        floatingBar.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+        });
+      }
     }
 
     function getDailyPrayerVerse(date) {
@@ -4328,6 +4508,77 @@
       }
     }
 
+    let floatingBarRaf = null;
+
+    function hideFloatingFormatBar() {
+      const bar = document.getElementById('floatingFormatBar');
+      if (!bar) return;
+      bar.classList.remove('is-open');
+      bar.style.display = 'none';
+    }
+
+    function updateFloatingFormatBar() {
+      const bar = document.getElementById('floatingFormatBar');
+      if (!bar) return;
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !sel.toString().trim()) {
+        hideFloatingFormatBar();
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      const node = range.commonAncestorContainer;
+      const ed = (node.nodeType === 1)
+        ? node.closest('.unified-editor')
+        : (node.parentElement ? node.parentElement.closest('.unified-editor') : null);
+      if (!ed || ed.offsetParent === null) {
+        hideFloatingFormatBar();
+        return;
+      }
+
+      let rect = range.getBoundingClientRect();
+      if ((!rect || (rect.width === 0 && rect.height === 0)) && range.getClientRects().length > 0) {
+        rect = range.getClientRects()[0];
+      }
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+        hideFloatingFormatBar();
+        return;
+      }
+
+      const edRect = ed.getBoundingClientRect();
+      if (rect.bottom < edRect.top || rect.top > edRect.bottom) {
+        hideFloatingFormatBar();
+        return;
+      }
+
+      bar.style.visibility = 'hidden';
+      bar.style.display = 'flex';
+      const barW = bar.offsetWidth || 360;
+      const barH = bar.offsetHeight || 38;
+      const margin = 10;
+
+      let left = rect.left + (rect.width / 2) - (barW / 2);
+      left = Math.max(margin, Math.min(window.innerWidth - barW - margin, left));
+
+      let top = rect.top - barH - 10;
+      if (top < 60) {
+        top = rect.bottom + 10;
+      }
+      top = Math.max(8, Math.min(window.innerHeight - barH - 8, top));
+
+      bar.style.left = Math.round(left) + 'px';
+      bar.style.top = Math.round(top) + 'px';
+      bar.style.visibility = 'visible';
+      bar.classList.add('is-open');
+    }
+
+    function scheduleFloatingFormatBarUpdate() {
+      if (floatingBarRaf) cancelAnimationFrame(floatingBarRaf);
+      floatingBarRaf = requestAnimationFrame(() => {
+        floatingBarRaf = null;
+        updateFloatingFormatBar();
+      });
+    }
+
     if (typeof document !== 'undefined') {
       document.addEventListener('selectionchange', () => {
         const sel = window.getSelection();
@@ -4343,7 +4594,23 @@
             lastActiveEditor = ed;
           }
         }
+        scheduleFloatingFormatBarUpdate();
       });
+      document.addEventListener('mousedown', (e) => {
+        const bar = document.getElementById('floatingFormatBar');
+        if (!bar || bar.style.display === 'none') return;
+        if (!bar.contains(e.target) && !e.target.closest('.unified-editor')) {
+          hideFloatingFormatBar();
+        }
+      });
+      window.addEventListener('scroll', () => {
+        const bar = document.getElementById('floatingFormatBar');
+        if (bar && bar.classList.contains('is-open')) scheduleFloatingFormatBarUpdate();
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        const bar = document.getElementById('floatingFormatBar');
+        if (bar && bar.classList.contains('is-open')) scheduleFloatingFormatBarUpdate();
+      }, { passive: true });
     }
 
     let currentHighlightColor = 'gold';
@@ -4469,6 +4736,7 @@
 
       syncEditorToStorage(editor);
       showToast("Highlighted (" + color.charAt(0).toUpperCase() + color.slice(1) + ")");
+      scheduleFloatingFormatBarUpdate();
     }
 
     function execNoteFormat(cmd, value = null) {
@@ -4520,6 +4788,7 @@
       }
 
       syncEditorToStorage(editor);
+      scheduleFloatingFormatBarUpdate();
     }
 
     function syncEditorToStorage(editor) {
@@ -4556,10 +4825,202 @@
       if (typeof renderQuickPassages === 'function') renderQuickPassages();
     }
 
+    function escapePasteHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function plainTextToCleanPasteHtml(plain) {
+      const normalized = String(plain || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      if (!normalized) return '';
+      if (!normalized.includes('\n')) {
+        return escapePasteHtml(normalized);
+      }
+      const paragraphs = normalized.split(/\n{2,}/);
+      return paragraphs.map(para => {
+        const lines = para.split('\n').map(escapePasteHtml);
+        return '<p>' + lines.join('<br>') + '</p>';
+      }).join('');
+    }
+
+    function sanitizePastedHtml(rawHtml, rawText) {
+      if (!rawHtml || !rawHtml.trim()) {
+        return plainTextToCleanPasteHtml(rawText);
+      }
+      try {
+        const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+        if (!doc || !doc.body) return plainTextToCleanPasteHtml(rawText);
+
+        doc.body.querySelectorAll('script, style, meta, link, title, noscript, iframe, object, embed, svg, img, head').forEach(n => n.remove());
+
+        const BLOCK_TAGS = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'MAIN', 'ASIDE', 'TR', 'DT', 'DD', 'PRE']);
+        const ALLOWED_HL = ['gold', 'green', 'blue', 'rose', 'amber'];
+
+        function walk(node, insideBlock) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            return escapePasteHtml(node.nodeValue || '');
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+          const tag = node.tagName.toUpperCase();
+          if (tag === 'BR') return '<br>';
+
+          const childrenHtml = Array.from(node.childNodes).map(c => walk(c, insideBlock || BLOCK_TAGS.has(tag) || tag === 'LI' || tag === 'BLOCKQUOTE' || /^H[1-6]$/.test(tag))).join('');
+          if (!childrenHtml && tag !== 'HR') return '';
+
+          if (tag === 'STRONG' || tag === 'B') return '<strong>' + childrenHtml + '</strong>';
+          if (tag === 'EM' || tag === 'I') return '<em>' + childrenHtml + '</em>';
+          if (tag === 'U' || tag === 'INS') return '<u>' + childrenHtml + '</u>';
+          if (tag === 'MARK') {
+            const cls = (node.className || '').toLowerCase();
+            const matched = ALLOWED_HL.find(c => cls.includes('hl-' + c)) || 'gold';
+            return '<mark class="note-highlight hl-' + matched + '">' + childrenHtml + '</mark>';
+          }
+          if (tag === 'SPAN') {
+            const st = (node.getAttribute('style') || '').toLowerCase();
+            let wrapped = childrenHtml;
+            if (/font-weight\s*:\s*(bold|[6-9]00)/.test(st)) wrapped = '<strong>' + wrapped + '</strong>';
+            if (/font-style\s*:\s*italic/.test(st)) wrapped = '<em>' + wrapped + '</em>';
+            if (/text-decoration[^;]*underline/.test(st)) wrapped = '<u>' + wrapped + '</u>';
+            return wrapped;
+          }
+          if (tag === 'UL' || tag === 'OL') {
+            return '<ul>' + childrenHtml + '</ul>';
+          }
+          if (tag === 'LI') {
+            return '<li>' + childrenHtml.replace(/^<p>|<\/p>$/gi, '') + '</li>';
+          }
+          if (tag === 'BLOCKQUOTE') {
+            return '<blockquote>' + childrenHtml + '</blockquote>';
+          }
+          if (tag === 'H1' || tag === 'H3' || tag === 'H4' || tag === 'H5' || tag === 'H6') {
+            return '<h3>' + childrenHtml.replace(/<\/?(?:p|div)>/gi, '') + '</h3>';
+          }
+          if (tag === 'H2') {
+            return '<h2>' + childrenHtml.replace(/<\/?(?:p|div)>/gi, '') + '</h2>';
+          }
+          if (BLOCK_TAGS.has(tag)) {
+            if (!childrenHtml.trim()) return '';
+            if (insideBlock) return childrenHtml + '<br>';
+            return '<p>' + childrenHtml + '</p>';
+          }
+          return childrenHtml;
+        }
+
+        let sanitized = Array.from(doc.body.childNodes).map(c => walk(c, false)).join('');
+        sanitized = sanitized
+          .replace(/(?:<br>\s*){3,}/gi, '<br><br>')
+          .replace(/<p>\s*(?:<br>)?\s*<\/p>/gi, '')
+          .trim();
+
+        return sanitized || plainTextToCleanPasteHtml(rawText);
+      } catch (err) {
+        return plainTextToCleanPasteHtml(rawText);
+      }
+    }
+
+    function normalizeEditorAfterPaste(editor) {
+      if (!editor) return;
+      editor.querySelectorAll('.sheet-gap').forEach(gap => {
+        if (gap.textContent.trim().length > 0 || gap.querySelector('p, ul, li, blockquote, h2, h3, strong, em, mark')) {
+          gap.classList.remove('sheet-gap');
+          gap.removeAttribute('style');
+        } else {
+          gap.style.height = '';
+          gap.style.minHeight = '0.85rem';
+        }
+      });
+      editor.querySelectorAll('*').forEach(el => {
+        if (el.tagName === 'HR') return;
+        if (el.classList && el.classList.contains('sheet-gap')) return;
+        if (el.hasAttribute('style')) {
+          el.removeAttribute('style');
+        }
+        if (el.hasAttribute('class')) {
+          const keep = Array.from(el.classList).filter(c =>
+            c === 'note-highlight' || /^hl-(gold|green|blue|rose|amber)$/.test(c) || c === 'spell-err'
+          );
+          if (keep.length > 0) el.className = keep.join(' ');
+          else el.removeAttribute('class');
+        }
+      });
+    }
+
+    function handleUnifiedEditorPaste(e, editor) {
+      if (!editor) return;
+      e.preventDefault();
+      const clip = e.clipboardData || window.clipboardData;
+      const rawHtml = clip ? (clip.getData('text/html') || '') : '';
+      const rawText = clip ? (clip.getData('text/plain') || '') : '';
+      if (!rawHtml && !rawText) return;
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        const startEl = range.startContainer.nodeType === 1
+          ? range.startContainer
+          : range.startContainer.parentElement;
+
+        // If pasting inside a fixed/empty spacer gap, convert it into a normal flowing block first
+        const gapEl = startEl ? startEl.closest('.sheet-gap') : null;
+        if (gapEl && editor.contains(gapEl)) {
+          gapEl.classList.remove('sheet-gap');
+          gapEl.removeAttribute('style');
+        }
+
+        // If pasting multi-line text while caret is inside the sticky H1 title, place body content cleanly after H1
+        const h1El = startEl ? startEl.closest('h1') : null;
+        const isFirstH1 = h1El && h1El === editor.firstElementChild;
+        if (isFirstH1 && /\r|\n/.test(rawText.trim())) {
+          const p = document.createElement('p');
+          h1El.insertAdjacentElement('afterend', p);
+          const afterRange = document.createRange();
+          afterRange.setStart(p, 0);
+          afterRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(afterRange);
+        }
+      }
+
+      const hasMultiLineOrRichHtml = Boolean(rawHtml && /<(strong|b|em|i|u|ins|mark|ul|ol|li|h[1-6]|blockquote)\b/i.test(rawHtml));
+      const hasNewlines = /\r|\n/.test(rawText);
+
+      if (!hasMultiLineOrRichHtml && !hasNewlines) {
+        document.execCommand('insertText', false, rawText);
+      } else {
+        const cleanHtml = hasMultiLineOrRichHtml
+          ? sanitizePastedHtml(rawHtml, rawText)
+          : plainTextToCleanPasteHtml(rawText);
+        const inserted = document.execCommand('insertHTML', false, cleanHtml);
+        if (!inserted && sel && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          const frag = range.createContextualFragment(cleanHtml);
+          const lastNode = frag.lastChild;
+          range.insertNode(frag);
+          if (lastNode) {
+            const after = document.createRange();
+            after.setStartAfter(lastNode);
+            after.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(after);
+          }
+        }
+      }
+
+      normalizeEditorAfterPaste(editor);
+      saveEditorSelection();
+      syncEditorToStorage(editor);
+      hideFloatingFormatBar();
+    }
+
     function initKeyboardFormatShortcuts() {
       ['journalEditor', 'topicalJournalEditor', 'teleJournalEditor'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
+        el.addEventListener('paste', (e) => handleUnifiedEditorPaste(e, el));
         el.addEventListener('keydown', (e) => {
           if (e.ctrlKey || e.metaKey) {
             if (e.key === 'h' || e.key === 'H') {
@@ -4582,8 +5043,22 @@
         el.addEventListener('input', () => {
           syncEditorToStorage(el);
         });
-        el.addEventListener('mouseup', saveEditorSelection);
-        el.addEventListener('keyup', saveEditorSelection);
+        el.addEventListener('mouseup', () => {
+          saveEditorSelection();
+          scheduleFloatingFormatBarUpdate();
+        });
+        el.addEventListener('keyup', () => {
+          saveEditorSelection();
+          scheduleFloatingFormatBarUpdate();
+        });
+        el.addEventListener('touchend', () => {
+          saveEditorSelection();
+          scheduleFloatingFormatBarUpdate();
+        });
+        el.addEventListener('scroll', () => {
+          const bar = document.getElementById('floatingFormatBar');
+          if (bar && bar.classList.contains('is-open')) scheduleFloatingFormatBarUpdate();
+        }, { passive: true });
         el.addEventListener('focus', saveEditorSelection);
         el.addEventListener('blur', saveEditorSelection);
       });
@@ -6748,8 +7223,10 @@ function openRestoreModal() {
         .replace(/<i[^>]*>(.*?)<\/i>/gi, '*$1*')
         .replace(/<u[^>]*>(.*?)<\/u>/gi, '<u>$1</u>')
         .replace(/<div class="note-spacer"[^>]*><\/div>/gi, '\n\n')
+        .replace(/<div class="sheet-gap"[^>]*><\/div>/gi, '\n\n')
         .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<p[^>]*>(.*?)<\/p>/gi, '\n$1\n')
+        .replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '\n$1\n')
+        .replace(/<div[^>]*>([\s\S]*?)<\/div>/gi, '\n$1\n')
         .replace(/<[^>]+>/g, '')
         .replace(/&amp;/g, '&')
         .replace(/&lt;/g, '<')
@@ -6789,7 +7266,7 @@ function openRestoreModal() {
         const line = lines[i];
         const trimmed = line.trim();
         if (!trimmed) {
-          html += '<div class="sheet-gap" style="height:0.85rem;"></div>';
+          html += '<div class="sheet-gap" style="min-height:0.85rem;"></div>';
         } else if (trimmed.startsWith('<h') || trimmed.startsWith('<blockquote') || trimmed.startsWith('<ul') || trimmed.startsWith('<hr')) {
           html += line;
         } else {
@@ -7367,6 +7844,7 @@ function closeModal() {
 
     function switchMainTab(tabId, el, persist = true) {
       if (!TAB_NAV_ID_MAP[tabId]) return;
+      if (typeof hideFloatingFormatBar === 'function') hideFloatingFormatBar();
       currentActiveTabId = tabId;
       const navEl = el || document.getElementById(TAB_NAV_ID_MAP[tabId]);
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
@@ -7509,6 +7987,7 @@ function closeModal() {
         closeGuideModal();
         closeShareMenu();
         closeSpellPopover();
+        if (typeof hideFloatingFormatBar === 'function') hideFloatingFormatBar();
       }
     });
 
@@ -7519,54 +7998,65 @@ function closeModal() {
     const TELE_FIELDS_KEY = 'qt_tele_fields_v1';
 
     const TOPIC_VERSES_MAP = {
-      patience: ['James 1:2-4', 'Romans 12:12', 'Galatians 6:9', 'Hebrews 10:36', 'Psalm 37:7', 'Proverbs 16:32'],
-      faith: ['Hebrews 11:1', 'Romans 10:17', '2 Corinthians 5:7', 'Ephesians 2:8-9', 'James 2:17', 'Mark 11:24'],
-      love: ['1 Corinthians 13:4-7', 'John 3:16', '1 John 4:8', 'Romans 8:38-39', 'John 13:34-35', 'Colossians 3:14'],
-      zeal: ['Romans 12:11', 'Titus 2:14', 'John 2:17', 'Galatians 4:18', 'Colossians 3:23', 'Revelation 3:19'],
-      wisdom: ['James 1:5', 'Proverbs 3:5-6', 'Proverbs 9:10', 'Proverbs 4:7', 'Colossians 3:16', 'James 3:17'],
-      grace: ['2 Corinthians 12:9', 'Ephesians 2:8-9', 'Hebrews 4:16', 'Titus 2:11-12', 'Romans 6:14', 'John 1:16'],
-      peace: ['Philippians 4:6-7', 'John 14:27', 'Isaiah 26:3', 'Romans 5:1', 'Colossians 3:15', 'Psalm 29:11'],
-      joy: ['Nehemiah 8:10', 'Psalm 16:11', 'Romans 15:13', 'Philippians 4:4', 'Galatians 5:22-23', 'James 1:2'],
-      hope: ['Romans 15:13', 'Jeremiah 29:11', 'Hebrews 6:19', 'Romans 8:24-25', 'Psalm 42:11', '1 Peter 1:3'],
-      forgiveness: ['Ephesians 4:32', 'Colossians 3:13', '1 John 1:9', 'Matthew 6:14-15', 'Psalm 103:12', 'Matthew 18:21-22'],
-      prayer: ['Philippians 4:6-7', '1 Thessalonians 5:17', 'Matthew 7:7', 'James 5:16', 'Jeremiah 33:3', 'Mark 11:24'],
-      humility: ['Philippians 2:3-4', 'James 4:6', '1 Peter 5:5-6', 'Micah 6:8', 'Proverbs 11:2', 'Matthew 23:12'],
-      obedience: ['John 14:15', '1 Samuel 15:22', 'James 1:22', 'Deuteronomy 28:1-2', 'Joshua 1:8', 'Luke 11:28'],
-      courage: ['Joshua 1:9', '2 Timothy 1:7', 'Deuteronomy 31:6', 'Psalm 27:1', 'Isaiah 41:10', '1 Corinthians 16:13'],
-      trust: ['Proverbs 3:5-6', 'Psalm 56:3', 'Isaiah 26:3-4', 'Psalm 9:10', 'Jeremiah 17:7-8', 'Psalm 37:5'],
-      holiness: ['1 Peter 1:15-16', 'Hebrews 12:14', 'Romans 12:1-2', '2 Corinthians 7:1', 'Psalm 24:3-4', '1 Thessalonians 4:7'],
-      healing: ['Isaiah 53:5', 'Jeremiah 17:14', 'Psalm 103:2-3', 'James 5:14-15', 'Psalm 147:3', 'Exodus 15:26'],
-      worship: ['John 4:23-24', 'Psalm 95:6', 'Romans 12:1', 'Psalm 100:2-4', 'Hebrews 13:15', 'Psalm 29:2'],
-      mercy: ['Lamentations 3:22-23', 'Micah 6:8', 'Matthew 5:7', 'Ephesians 2:4-5', 'Psalm 103:8', 'Luke 6:36'],
-      kindness: ['Ephesians 4:32', 'Proverbs 11:17', 'Colossians 3:12', 'Micah 6:8', 'Proverbs 21:21', 'Galatians 5:22-23'],
-      perseverance: ['James 1:12', 'Romans 5:3-5', 'Hebrews 12:1-2', 'Galatians 6:9', '2 Timothy 4:7', 'Philippians 3:14'],
-      gratitude: ['1 Thessalonians 5:18', 'Psalm 107:1', 'Colossians 3:17', 'Psalm 100:4', 'Ephesians 5:20', 'Psalm 118:24'],
-      righteousness: ['Matthew 6:33', '2 Corinthians 5:21', 'Romans 3:22', 'Proverbs 21:21', 'Psalm 119:142', 'Isaiah 61:10'],
-      repentance: ['Acts 3:19', '2 Chronicles 7:14', '1 John 1:9', '2 Corinthians 7:10', 'Luke 15:7', 'Joel 2:12-13'],
-      salvation: ['Romans 10:9-10', 'Ephesians 2:8-9', 'John 3:16', 'Acts 4:12', 'John 14:6', 'Titus 3:5'],
-      temptation: ['1 Corinthians 10:13', 'James 4:7', 'Matthew 26:41', 'Hebrews 2:18', 'James 1:12-14', 'Psalm 119:11'],
-      anxiety: ['Philippians 4:6-7', '1 Peter 5:7', 'Matthew 6:25-27', 'Matthew 6:34', 'Isaiah 41:10', 'Psalm 94:19'],
-      fear: ['2 Timothy 1:7', 'Isaiah 41:10', 'Psalm 23:4', 'Psalm 34:4', '1 John 4:18', 'Joshua 1:9'],
-      strength: ['Isaiah 40:31', 'Philippians 4:13', 'Psalm 46:1', 'Ephesians 6:10', 'Nehemiah 8:10', '2 Corinthians 12:9'],
-      unity: ['Psalm 133:1', 'Ephesians 4:3', '1 Corinthians 1:10', 'Philippians 2:2', 'John 17:21', 'Colossians 3:14'],
-      service: ['Mark 10:45', 'Galatians 5:13', '1 Peter 4:10', 'Colossians 3:23-24', 'Matthew 23:11', 'Joshua 24:15'],
-      generosity: ['2 Corinthians 9:6-7', 'Proverbs 11:24-25', 'Luke 6:38', 'Acts 20:35', 'Proverbs 19:17', 'Malachi 3:10'],
-      contentment: ['Philippians 4:11-13', '1 Timothy 6:6-8', 'Hebrews 13:5', 'Psalm 23:1', 'Proverbs 15:16', '2 Corinthians 9:8'],
-      discipline: ['Hebrews 12:11', 'Proverbs 12:1', '1 Corinthians 9:27', '2 Timothy 1:7', 'Proverbs 3:11-12', 'Proverbs 25:28'],
-      truth: ['John 8:31-32', 'John 14:6', 'John 17:17', 'Psalm 119:160', 'Ephesians 4:15', '3 John 1:4'],
-      justice: ['Micah 6:8', 'Isaiah 1:17', 'Proverbs 21:15', 'Amos 5:24', 'Psalm 89:14', 'Proverbs 31:8-9'],
-      integrity: ['Proverbs 10:9', 'Proverbs 11:3', 'Proverbs 20:7', 'Titus 2:7-8', 'Psalm 25:21', '2 Corinthians 8:21'],
-      fasting: ['Matthew 6:16-18', 'Isaiah 58:6', 'Joel 2:12', 'Acts 13:2-3', 'Ezra 8:23', 'Psalm 35:13'],
-      evangelism: ['Matthew 28:19-20', 'Mark 16:15', 'Romans 1:16', 'Acts 1:8', '2 Timothy 4:2', '1 Peter 3:15'],
-      faithfulness: ['Lamentations 3:22-23', 'Luke 16:10', '1 Corinthians 4:2', 'Proverbs 3:3-4', 'Matthew 25:21', '2 Thessalonians 3:3'],
-      gentleness: ['Proverbs 15:1', 'Philippians 4:5', 'Galatians 5:22-23', '1 Peter 3:15', '2 Timothy 2:24-25', 'Matthew 11:29'],
-      'self-control': ['2 Timothy 1:7', 'Proverbs 25:28', 'Galatians 5:22-23', '1 Corinthians 9:25', 'Titus 2:11-12', '2 Peter 1:5-6'],
-      stewardship: ['1 Peter 4:10', '1 Corinthians 4:2', 'Luke 16:10-11', 'Colossians 3:23', 'Proverbs 3:9', 'Matthew 25:21'],
-      friendship: ['Proverbs 17:17', 'Proverbs 27:17', 'Proverbs 18:24', 'John 15:13', 'Ecclesiastes 4:9-10', '1 Samuel 18:1'],
-      anger: ['James 1:19-20', 'Ephesians 4:26-27', 'Proverbs 15:1', 'Proverbs 14:29', 'Proverbs 16:32', 'Colossians 3:8'],
-      pride: ['Proverbs 16:18', 'James 4:6', 'Proverbs 11:2', '1 Peter 5:5', 'Proverbs 29:23', 'Galatians 6:3'],
-      comfort: ['2 Corinthians 1:3-4', 'Psalm 23:4', 'Matthew 5:4', 'Psalm 34:18', 'Isaiah 40:1', 'John 14:16-18'],
-      guidance: ['Proverbs 3:5-6', 'Psalm 32:8', 'Psalm 119:105', 'Isaiah 30:21', 'John 16:13', 'Psalm 25:4-5']
+      patience: ['James 1:2-4', 'Romans 12:12', 'Galatians 6:9', 'Hebrews 10:36', 'Psalm 37:7', 'Proverbs 16:32', 'Romans 8:25', 'Ecclesiastes 7:8', 'Colossians 3:12', 'Ephesians 4:2', 'James 5:7-8', 'Isaiah 40:31'],
+      faith: ['Hebrews 11:1', 'Romans 10:17', '2 Corinthians 5:7', 'Ephesians 2:8-9', 'James 2:17', 'Mark 11:24', 'Hebrews 11:6', 'Matthew 17:20', 'Galatians 2:20', 'Romans 1:17', '1 John 5:4', 'Mark 9:23'],
+      love: ['1 Corinthians 13:4-7', 'John 3:16', '1 John 4:8', 'Romans 8:38-39', 'John 13:34-35', 'Colossians 3:14', '1 John 4:19', 'Matthew 22:37-39', '1 Peter 4:8', 'Romans 5:8', 'John 15:13', 'Ephesians 3:17-19'],
+      zeal: ['Romans 12:11', 'Titus 2:14', 'John 2:17', 'Galatians 4:18', 'Colossians 3:23', 'Revelation 3:19', 'Psalm 69:9', 'Isaiah 59:17', 'Numbers 25:11', '2 Corinthians 9:2', 'Ecclesiastes 9:10', 'Philippians 3:14'],
+      wisdom: ['James 1:5', 'Proverbs 3:5-6', 'Proverbs 9:10', 'Proverbs 4:7', 'Colossians 3:16', 'James 3:17', 'Proverbs 2:6', 'Ephesians 5:15-17', 'Psalm 111:10', 'Proverbs 16:16', '1 Corinthians 1:30', 'Colossians 2:2-3'],
+      grace: ['2 Corinthians 12:9', 'Ephesians 2:8-9', 'Hebrews 4:16', 'Titus 2:11-12', 'Romans 6:14', 'John 1:16', 'Romans 3:24', '2 Corinthians 9:8', 'James 4:6', '1 Peter 5:10', 'Romans 5:20-21', '2 Peter 3:18'],
+      peace: ['Philippians 4:6-7', 'John 14:27', 'Isaiah 26:3', 'Romans 5:1', 'Colossians 3:15', 'Psalm 29:11', 'John 16:33', 'Numbers 6:24-26', 'Romans 8:6', 'Psalm 4:8', 'Isaiah 53:5', '2 Thessalonians 3:16'],
+      joy: ['Nehemiah 8:10', 'Psalm 16:11', 'Romans 15:13', 'Philippians 4:4', 'Galatians 5:22-23', 'James 1:2', 'John 15:11', 'Psalm 30:5', '1 Peter 1:8', 'Habakkuk 3:18', 'Psalm 126:5', '1 Thessalonians 5:16'],
+      hope: ['Romans 15:13', 'Jeremiah 29:11', 'Hebrews 6:19', 'Romans 8:24-25', 'Psalm 42:11', '1 Peter 1:3', 'Isaiah 40:31', 'Lamentations 3:24', 'Psalm 39:7', 'Romans 5:5', 'Titus 2:13', 'Psalm 130:5'],
+      forgiveness: ['Ephesians 4:32', 'Colossians 3:13', '1 John 1:9', 'Matthew 6:14-15', 'Psalm 103:12', 'Matthew 18:21-22', 'Isaiah 43:25', 'Mark 11:25', 'Acts 3:19', 'Psalm 86:5', 'Luke 23:34', 'Micah 7:18-19'],
+      prayer: ['Philippians 4:6-7', '1 Thessalonians 5:17', 'Matthew 7:7', 'James 5:16', 'Jeremiah 33:3', 'Mark 11:24', 'Matthew 6:6', '1 John 5:14-15', 'Romans 8:26', 'Psalm 145:18', 'Luke 18:1', 'Colossians 4:2'],
+      humility: ['Philippians 2:3-4', 'James 4:6', '1 Peter 5:5-6', 'Micah 6:8', 'Proverbs 11:2', 'Matthew 23:12', 'Proverbs 22:4', '2 Chronicles 7:14', 'Colossians 3:12', 'James 4:10', 'Psalm 25:9', 'Isaiah 66:2'],
+      obedience: ['John 14:15', '1 Samuel 15:22', 'James 1:22', 'Deuteronomy 28:1-2', 'Joshua 1:8', 'Luke 11:28', 'John 15:10', 'Acts 5:29', '1 John 5:3', 'Deuteronomy 11:1', 'Psalm 119:9', 'Philippians 2:8'],
+      courage: ['Joshua 1:9', '2 Timothy 1:7', 'Deuteronomy 31:6', 'Psalm 27:1', 'Isaiah 41:10', '1 Corinthians 16:13', 'Psalm 31:24', 'Proverbs 28:1', 'John 16:33', 'Psalm 56:3', 'Ephesians 6:10', 'Acts 4:29'],
+      trust: ['Proverbs 3:5-6', 'Psalm 56:3', 'Isaiah 26:3-4', 'Psalm 9:10', 'Jeremiah 17:7-8', 'Psalm 37:5', 'Psalm 62:8', 'Nahum 1:7', 'Psalm 125:1', 'Psalm 20:7', 'Psalm 118:8', 'Isaiah 12:2'],
+      holiness: ['1 Peter 1:15-16', 'Hebrews 12:14', 'Romans 12:1-2', '2 Corinthians 7:1', 'Psalm 24:3-4', '1 Thessalonians 4:7', 'Leviticus 19:2', 'Ephesians 4:24', 'Psalm 96:9', '1 Corinthians 6:19-20', '2 Timothy 2:21', 'Isaiah 6:3'],
+      healing: ['Isaiah 53:5', 'Jeremiah 17:14', 'Psalm 103:2-3', 'James 5:14-15', 'Psalm 147:3', 'Exodus 15:26', '1 Peter 2:24', 'Jeremiah 30:17', 'Psalm 30:2', 'Malachi 4:2', 'Proverbs 4:20-22', 'Psalm 41:3'],
+      worship: ['John 4:23-24', 'Psalm 95:6', 'Romans 12:1', 'Psalm 100:2-4', 'Hebrews 13:15', 'Psalm 29:2', 'Psalm 150:6', 'Revelation 4:11', 'Colossians 3:16', 'Psalm 34:1-3', '1 Chronicles 16:29', 'Psalm 96:9'],
+      mercy: ['Lamentations 3:22-23', 'Micah 6:8', 'Matthew 5:7', 'Ephesians 2:4-5', 'Psalm 103:8', 'Luke 6:36', 'Titus 3:5', 'Hebrews 4:16', 'Psalm 23:6', 'James 2:13', 'Psalm 136:1', '1 Peter 1:3'],
+      kindness: ['Ephesians 4:32', 'Proverbs 11:17', 'Colossians 3:12', 'Micah 6:8', 'Proverbs 21:21', 'Galatians 5:22-23', 'Luke 6:35', 'Proverbs 3:3', 'Titus 3:4-5', 'Proverbs 16:24', '1 Corinthians 13:4', 'Romans 2:4'],
+      perseverance: ['James 1:12', 'Romans 5:3-5', 'Hebrews 12:1-2', 'Galatians 6:9', '2 Timothy 4:7', 'Philippians 3:14', '1 Corinthians 15:58', 'Hebrews 10:36', '2 Chronicles 15:7', 'James 1:3-4', '2 Thessalonians 3:13', 'Revelation 2:10'],
+      gratitude: ['1 Thessalonians 5:18', 'Psalm 107:1', 'Colossians 3:17', 'Psalm 100:4', 'Ephesians 5:20', 'Psalm 118:24', 'Psalm 136:1', 'Colossians 2:7', 'Philippians 4:6', 'Psalm 9:1', '1 Chronicles 16:34', 'Hebrews 12:28'],
+      righteousness: ['Matthew 6:33', '2 Corinthians 5:21', 'Romans 3:22', 'Proverbs 21:21', 'Psalm 119:142', 'Isaiah 61:10', 'Philippians 3:9', 'Matthew 5:6', 'Romans 1:17', 'Psalm 23:3', '1 John 2:29', 'Proverbs 14:34'],
+      repentance: ['Acts 3:19', '2 Chronicles 7:14', '1 John 1:9', '2 Corinthians 7:10', 'Luke 15:7', 'Joel 2:12-13', 'Matthew 3:8', 'Psalm 51:10', 'Proverbs 28:13', 'Isaiah 55:7', '2 Peter 3:9', 'Acts 2:38'],
+      salvation: ['Romans 10:9-10', 'Ephesians 2:8-9', 'John 3:16', 'Acts 4:12', 'John 14:6', 'Titus 3:5', 'Romans 6:23', '2 Corinthians 5:17', 'Psalm 62:1', 'Acts 16:31', 'Romans 5:8', '1 John 5:11-12'],
+      temptation: ['1 Corinthians 10:13', 'James 4:7', 'Matthew 26:41', 'Hebrews 2:18', 'James 1:12-14', 'Psalm 119:11', 'Hebrews 4:15-16', '2 Peter 2:9', 'Ephesians 6:11', 'Matthew 4:4', 'Galatians 5:16', '1 John 2:16'],
+      anxiety: ['Philippians 4:6-7', '1 Peter 5:7', 'Matthew 6:25-27', 'Matthew 6:34', 'Isaiah 41:10', 'Psalm 94:19', 'John 14:27', 'Psalm 55:22', 'Proverbs 12:25', 'Joshua 1:9', 'Isaiah 26:3', 'Psalm 46:10'],
+      fear: ['2 Timothy 1:7', 'Isaiah 41:10', 'Psalm 23:4', 'Psalm 34:4', '1 John 4:18', 'Joshua 1:9', 'Psalm 27:1', 'Psalm 56:3', 'Isaiah 43:1', 'Romans 8:15', 'Psalm 118:6', 'Deuteronomy 31:8'],
+      strength: ['Isaiah 40:31', 'Philippians 4:13', 'Psalm 46:1', 'Ephesians 6:10', 'Nehemiah 8:10', '2 Corinthians 12:9', 'Psalm 28:7', 'Exodus 15:2', 'Psalm 73:26', 'Isaiah 41:10', 'Psalm 18:32', 'Colossians 1:11'],
+      unity: ['Psalm 133:1', 'Ephesians 4:3', '1 Corinthians 1:10', 'Philippians 2:2', 'John 17:21', 'Colossians 3:14', 'Romans 12:16', 'Ephesians 4:13', '1 Peter 3:8', 'Amos 3:3', 'Acts 2:46', 'Galatians 3:28'],
+      service: ['Mark 10:45', 'Galatians 5:13', '1 Peter 4:10', 'Colossians 3:23-24', 'Matthew 23:11', 'Joshua 24:15', 'Romans 12:11', 'Matthew 25:40', 'John 12:26', 'Psalm 100:2', 'Ephesians 6:7', 'Hebrews 6:10'],
+      generosity: ['2 Corinthians 9:6-7', 'Proverbs 11:24-25', 'Luke 6:38', 'Acts 20:35', 'Proverbs 19:17', 'Malachi 3:10', '2 Corinthians 9:11', '1 Timothy 6:18', 'Proverbs 22:9', 'Deuteronomy 15:10', 'Matthew 6:3-4', 'Proverbs 3:9'],
+      contentment: ['Philippians 4:11-13', '1 Timothy 6:6-8', 'Hebrews 13:5', 'Psalm 23:1', 'Proverbs 15:16', '2 Corinthians 9:8', 'Psalm 37:16', 'Ecclesiastes 5:10', 'Matthew 6:33', 'Psalm 16:5-6', 'Proverbs 30:8-9', '2 Corinthians 12:10'],
+      discipline: ['Hebrews 12:11', 'Proverbs 12:1', '1 Corinthians 9:27', '2 Timothy 1:7', 'Proverbs 3:11-12', 'Proverbs 25:28', 'Proverbs 10:17', 'Proverbs 15:32', 'Hebrews 12:6', '1 Timothy 4:7-8', 'Revelation 3:19', 'Proverbs 13:18'],
+      truth: ['John 8:31-32', 'John 14:6', 'John 17:17', 'Psalm 119:160', 'Ephesians 4:15', '3 John 1:4', 'John 16:13', 'Psalm 25:5', 'Proverbs 23:23', '2 Timothy 2:15', 'John 4:24', '1 Corinthians 13:6'],
+      justice: ['Micah 6:8', 'Isaiah 1:17', 'Proverbs 21:15', 'Amos 5:24', 'Psalm 89:14', 'Proverbs 31:8-9', 'Deuteronomy 32:4', 'Psalm 82:3', 'Isaiah 30:18', 'Psalm 106:3', 'Zechariah 7:9', 'Jeremiah 22:3'],
+      integrity: ['Proverbs 10:9', 'Proverbs 11:3', 'Proverbs 20:7', 'Titus 2:7-8', 'Psalm 25:21', '2 Corinthians 8:21', 'Proverbs 12:22', 'Psalm 15:1-2', 'Proverbs 28:6', '1 Chronicles 29:17', 'Luke 16:10', 'Proverbs 4:25-27'],
+      fasting: ['Matthew 6:16-18', 'Isaiah 58:6', 'Joel 2:12', 'Acts 13:2-3', 'Ezra 8:23', 'Psalm 35:13', 'Daniel 9:3', 'Luke 4:1-2', 'Nehemiah 1:4', 'Esther 4:16', 'Acts 14:23', 'Matthew 9:15'],
+      evangelism: ['Matthew 28:19-20', 'Mark 16:15', 'Romans 1:16', 'Acts 1:8', '2 Timothy 4:2', '1 Peter 3:15', 'Romans 10:14-15', '2 Corinthians 5:20', 'Matthew 5:16', 'Isaiah 52:7', 'Colossians 4:5-6', 'Psalm 96:3'],
+      faithfulness: ['Lamentations 3:22-23', 'Luke 16:10', '1 Corinthians 4:2', 'Proverbs 3:3-4', 'Matthew 25:21', '2 Thessalonians 3:3', 'Deuteronomy 7:9', 'Psalm 36:5', '1 Corinthians 1:9', '2 Timothy 2:13', 'Psalm 89:1', 'Revelation 2:10'],
+      gentleness: ['Proverbs 15:1', 'Philippians 4:5', 'Galatians 5:22-23', '1 Peter 3:15', '2 Timothy 2:24-25', 'Matthew 11:29', 'Ephesians 4:2', 'Colossians 3:12', 'Titus 3:2', 'James 3:17', 'Galatians 6:1', '1 Peter 3:4'],
+      'self-control': ['2 Timothy 1:7', 'Proverbs 25:28', 'Galatians 5:22-23', '1 Corinthians 9:25', 'Titus 2:11-12', '2 Peter 1:5-6', 'Proverbs 16:32', '1 Peter 5:8', 'Proverbs 29:11', 'James 1:19', '1 Thessalonians 5:6', 'Titus 1:8'],
+      stewardship: ['1 Peter 4:10', '1 Corinthians 4:2', 'Luke 16:10-11', 'Colossians 3:23', 'Proverbs 3:9', 'Matthew 25:21', 'Psalm 24:1', 'Genesis 2:15', 'Luke 12:48', 'Proverbs 27:23', '1 Chronicles 29:14', '2 Corinthians 9:6'],
+      friendship: ['Proverbs 17:17', 'Proverbs 27:17', 'Proverbs 18:24', 'John 15:13', 'Ecclesiastes 4:9-10', '1 Samuel 18:1', 'Proverbs 13:20', 'Proverbs 27:6', 'Proverbs 27:9', '1 Corinthians 15:33', 'Job 6:14', 'John 15:15'],
+      anger: ['James 1:19-20', 'Ephesians 4:26-27', 'Proverbs 15:1', 'Proverbs 14:29', 'Proverbs 16:32', 'Colossians 3:8', 'Proverbs 29:11', 'Psalm 37:8', 'Ecclesiastes 7:9', 'Proverbs 19:11', 'Ephesians 4:31', 'Proverbs 22:24'],
+      pride: ['Proverbs 16:18', 'James 4:6', 'Proverbs 11:2', '1 Peter 5:5', 'Proverbs 29:23', 'Galatians 6:3', 'Proverbs 8:13', 'Romans 12:3', 'Proverbs 13:10', 'Obadiah 1:3', '1 John 2:16', 'Philippians 2:3'],
+      comfort: ['2 Corinthians 1:3-4', 'Psalm 23:4', 'Matthew 5:4', 'Psalm 34:18', 'Isaiah 40:1', 'John 14:16-18', 'Psalm 119:50', 'Isaiah 66:13', 'Psalm 94:19', 'Revelation 21:4', 'Matthew 11:28', 'Psalm 147:3'],
+      guidance: ['Proverbs 3:5-6', 'Psalm 32:8', 'Psalm 119:105', 'Isaiah 30:21', 'John 16:13', 'Psalm 25:4-5', 'Psalm 37:23', 'Proverbs 16:9', 'Isaiah 58:11', 'James 1:5', 'Psalm 48:14', 'Psalm 143:10'],
+      'holy spirit': ['John 14:26', 'Acts 1:8', 'Galatians 5:22-23', 'Romans 8:26', 'John 16:13', '2 Corinthians 3:17', 'Ephesians 1:13-14', 'Romans 8:11', '1 Corinthians 6:19', 'Ezekiel 36:27', 'Zechariah 4:6', 'Romans 15:13'],
+      covenant: ['Genesis 9:16', 'Deuteronomy 7:9', 'Jeremiah 31:33', 'Hebrews 8:6', 'Luke 22:20', 'Psalm 105:8', 'Isaiah 54:10', 'Exodus 19:5', 'Psalm 25:10', '2 Corinthians 3:6', 'Hebrews 9:15', 'Genesis 17:7'],
+      suffering: ['Romans 8:18', '2 Corinthians 1:3-5', '1 Peter 5:10', 'Romans 5:3-5', 'James 1:2-4', '2 Corinthians 4:17', 'Psalm 34:18', 'Isaiah 43:2', 'Philippians 3:10', '1 Peter 4:12-13', 'Psalm 23:4', 'John 16:33'],
+      rest: ['Matthew 11:28-30', 'Exodus 33:14', 'Psalm 23:2-3', 'Hebrews 4:9-10', 'Psalm 62:1', 'Isaiah 30:15', 'Psalm 4:8', 'Psalm 91:1', 'Jeremiah 6:16', 'Mark 6:31', 'Psalm 116:7', 'Isaiah 26:3'],
+      renewal: ['Romans 12:2', '2 Corinthians 4:16', 'Isaiah 40:31', 'Psalm 51:10', 'Ephesians 4:23-24', 'Titus 3:5', '2 Corinthians 5:17', 'Lamentations 3:22-23', 'Colossians 3:10', 'Psalm 103:5', 'Ezekiel 36:26', 'Isaiah 43:19'],
+      discipleship: ['Luke 9:23', 'Matthew 28:19-20', 'John 8:31', 'John 13:35', 'John 15:8', 'Matthew 4:19', 'Luke 14:27', '2 Timothy 2:2', 'Colossians 2:6-7', 'Galatians 2:20', 'Matthew 16:24', 'Acts 2:42'],
+      blessing: ['Numbers 6:24-26', 'Ephesians 1:3', 'Jeremiah 17:7-8', 'Proverbs 10:22', 'Psalm 1:1-3', 'Deuteronomy 28:2', 'Psalm 23:6', 'Malachi 3:10', '2 Corinthians 9:8', 'James 1:17', 'Genesis 12:2', 'Psalm 34:8'],
+      purpose: ['Romans 8:28', 'Jeremiah 29:11', 'Proverbs 19:21', 'Ephesians 2:10', 'Psalm 138:8', 'Psalm 57:2', 'Proverbs 16:4', '1 Corinthians 10:31', 'Colossians 1:16', 'Esther 4:14', 'Philippians 2:13', 'Isaiah 46:10'],
+      marriage: ['Ephesians 5:25', 'Genesis 2:24', '1 Corinthians 13:4-7', 'Colossians 3:18-19', 'Ecclesiastes 4:9-12', 'Mark 10:9', 'Proverbs 18:22', '1 Peter 3:7', 'Proverbs 31:10', 'Hebrews 13:4', 'Song of Solomon 8:7', 'Ephesians 5:33'],
+      protection: ['Psalm 91:1-2', 'Psalm 121:7-8', '2 Thessalonians 3:3', 'Isaiah 54:17', 'Psalm 46:1', 'Proverbs 18:10', 'Psalm 34:7', 'Deuteronomy 31:6', 'Psalm 27:1', 'Isaiah 41:10', 'Psalm 23:4', 'Psalm 18:2'],
+      provision: ['Philippians 4:19', 'Matthew 6:31-33', 'Psalm 23:1', '2 Corinthians 9:8', 'Psalm 34:10', 'Genesis 22:14', 'Psalm 37:25', 'Malachi 3:10', 'Luke 12:24', 'Psalm 84:11', 'Matthew 7:11', 'Deuteronomy 8:18']
     };
 
     const TOPIC_VERSE_SYNONYMS = {
@@ -7589,21 +8079,473 @@ function closeModal() {
       content: 'contentment', selfcontrol: 'self-control', 'self control': 'self-control',
       honesty: 'integrity', honest: 'integrity', fast: 'fasting', witness: 'evangelism', mission: 'evangelism',
       friend: 'friendship', friends: 'friendship', angry: 'anger', wrath: 'anger', arrogant: 'pride', arrogance: 'pride',
-      grief: 'comfort', sorrow: 'comfort', mourning: 'comfort', guide: 'guidance', direction: 'guidance'
+      grief: 'comfort', sorrow: 'comfort', mourning: 'comfort', guide: 'guidance', direction: 'guidance',
+      spirit: 'holy spirit', comforter: 'holy spirit', promise: 'covenant', promises: 'covenant',
+      trials: 'suffering', trial: 'suffering', affliction: 'suffering', sabbath: 'rest', stillness: 'rest',
+      renew: 'renewal', restoration: 'renewal', restore: 'renewal', disciple: 'discipleship', follow: 'discipleship',
+      blessed: 'blessing', blessings: 'blessing', calling: 'purpose', destiny: 'purpose',
+      husband: 'marriage', wife: 'marriage', family: 'marriage', safety: 'protection', refuge: 'protection',
+      provide: 'provision', supply: 'provision', abundance: 'provision'
+    };
+
+    const TOPIC_STRONGS_MAP = {
+      patience: [
+        { num: 'G5281', lang: 'Greek', lemma: 'ὑπομονή', translit: 'hupomone', def: 'Cheerful or hopeful endurance, steadfastness, and constancy—remaining faithfully under trial without giving way.' },
+        { num: 'G3115', lang: 'Greek', lemma: 'μακροθυμία', translit: 'makrothumia', def: 'Longsuffering, forbearance, and slowness to anger toward people; enduring provocation with restraint.' },
+        { num: 'H750', lang: 'Hebrew', lemma: 'אָרֵךְ', translit: 'arek', def: 'Long, patient, slow to anger (often paired with nostrils/wrath to describe God’s patient mercy).' }
+      ],
+      faith: [
+        { num: 'G4102', lang: 'Greek', lemma: 'πίστις', translit: 'pistis', def: 'Persuasion, moral conviction of religious truth, reliance upon Christ for salvation, and constancy in such profession.' },
+        { num: 'H530', lang: 'Hebrew', lemma: 'אֱמוּנָה', translit: 'emunah', def: 'Firmness, steadfastness, fidelity, and moral faithfulness; rooted in aman (to support, confirm, be firm).' }
+      ],
+      love: [
+        { num: 'G26', lang: 'Greek', lemma: 'ἀγάπη', translit: 'agape', def: 'Self-giving, benevolent, covenantal love; affection rooted in deliberate choice and devotion rather than mere emotion.' },
+        { num: 'H160', lang: 'Hebrew', lemma: 'אַהֲבָה', translit: 'ahabah', def: 'Affection, covenant devotion, and heartfelt delight—used of God’s steadfast love for His people.' }
+      ],
+      zeal: [
+        { num: 'G2205', lang: 'Greek', lemma: 'ζῆλος', translit: 'zelos', def: 'Heat, ardor, and fervent devotion—from zeo (to boil); eager, wholehearted passion in pursuing what is right.' },
+        { num: 'H7068', lang: 'Hebrew', lemma: 'קִנְאָה', translit: 'qinah', def: 'Ardor, holy jealousy, and consuming zeal—passionate commitment to God’s honor and house.' }
+      ],
+      wisdom: [
+        { num: 'G4678', lang: 'Greek', lemma: 'σοφία', translit: 'sophia', def: 'Broad and full intelligence; divine insight applied rightly to life, conduct, and spiritual discernment.' },
+        { num: 'H2451', lang: 'Hebrew', lemma: 'חָכְמָה', translit: 'chokmah', def: 'Skill in living, shrewdness, ethical prudence, and reverent mastery of God’s ways.' }
+      ],
+      grace: [
+        { num: 'G5485', lang: 'Greek', lemma: 'χάρις', translit: 'charis', def: 'Graciousness, unmerited divine favor, and the spiritual influence of God upon the heart reflected in life.' },
+        { num: 'H2580', lang: 'Hebrew', lemma: 'חֵן', translit: 'chen', def: 'Favor, graciousness, beauty, and kind acceptance freely bestowed by a superior upon another.' }
+      ],
+      peace: [
+        { num: 'G1515', lang: 'Greek', lemma: 'εἰρήνη', translit: 'eirene', def: 'Quietness, rest, harmony, and reconciliation with God; the tranquil state of a soul assured of salvation.' },
+        { num: 'H7965', lang: 'Hebrew', lemma: 'שָׁלוֹם', translit: 'shalom', def: 'Completeness, soundness, welfare, health, safety, and unbroken wholeness in fellowship with God.' }
+      ],
+      joy: [
+        { num: 'G5479', lang: 'Greek', lemma: 'χαρά', translit: 'chara', def: 'Calm delight, cheerfulness, and gladness rooted in God’s grace (closely related to charis, grace).' },
+        { num: 'H8057', lang: 'Hebrew', lemma: 'שִׂמְחָה', translit: 'simchah', def: 'Gladness, mirth, rejoicing, and festive delight experienced in God’s presence.' }
+      ],
+      hope: [
+        { num: 'G1680', lang: 'Greek', lemma: 'ἐλπίς', translit: 'elpis', def: 'Confident, joyful expectation of good; settled anticipation of God’s promised salvation.' },
+        { num: 'H8615', lang: 'Hebrew', lemma: 'תִּקְוָה', translit: 'tiqvah', def: 'A cord (as an attachment) and hence confident expectation, waiting with eager trust.' }
+      ],
+      forgiveness: [
+        { num: 'G859', lang: 'Greek', lemma: 'ἄφεσις', translit: 'aphesis', def: 'Release from bondage or debt; pardon, letting go, and full remission of sins.' },
+        { num: 'H5545', lang: 'Hebrew', lemma: 'סָלַח', translit: 'salach', def: 'To forgive, pardon, and spare—used exclusively of God’s gracious pardon of human sin.' }
+      ],
+      prayer: [
+        { num: 'G4335', lang: 'Greek', lemma: 'προσευχή', translit: 'proseuche', def: 'Earnest address to God—worshipful communion, supplication, and devotion directed face-to-face toward God.' },
+        { num: 'H8605', lang: 'Hebrew', lemma: 'תְּפִלָּה', translit: 'tephillah', def: 'Intercession, supplication, and hymn of petition offered before the Lord.' }
+      ],
+      humility: [
+        { num: 'G5012', lang: 'Greek', lemma: 'ταπεινοφροσύνη', translit: 'tapeinophrosune', def: 'Lowliness of mind, modesty, and a deep sense of one’s dependence on God without self-exaltation.' },
+        { num: 'H6038', lang: 'Hebrew', lemma: 'עֲנָוָה', translit: 'anavah', def: 'Meekness, gentleness, and humble condescension before God and others.' }
+      ],
+      obedience: [
+        { num: 'G5218', lang: 'Greek', lemma: 'ὑπακοή', translit: 'hupakoe', def: 'Attentive listening (hupo + akouo, to hear under) resulting in willing compliance and submission.' },
+        { num: 'H8085', lang: 'Hebrew', lemma: 'שָׁמַע', translit: 'shama', def: 'To hear intelligently and attentively with the intent to heed and obey.' }
+      ],
+      courage: [
+        { num: 'G2294', lang: 'Greek', lemma: 'θάρσος', translit: 'tharsos', def: 'Boldness, cheerful confidence, and inner resolve in the face of opposition.' },
+        { num: 'H553', lang: 'Hebrew', lemma: 'אָמֵץ', translit: 'amets', def: 'To be alert, physically or mentally strong, stout, bold, and resolute.' }
+      ],
+      trust: [
+        { num: 'H982', lang: 'Hebrew', lemma: 'בָּטַח', translit: 'batach', def: 'To lean boldly upon, feel safe, and rest securely with unshakeable confidence.' },
+        { num: 'G3982', lang: 'Greek', lemma: 'πείθω', translit: 'peitho', def: 'To be persuaded, have settled confidence, and rely upon with assurance.' }
+      ],
+      holiness: [
+        { num: 'G42', lang: 'Greek', lemma: 'ἁγιωσύνη', translit: 'hagiosune', def: 'Sacredness, moral purity, and being set apart wholly unto God.' },
+        { num: 'H6944', lang: 'Hebrew', lemma: 'קֹדֶשׁ', translit: 'qodesh', def: 'Apartness, sacredness, and consecrated devotion belonging exclusively to God.' }
+      ],
+      healing: [
+        { num: 'H7495', lang: 'Hebrew', lemma: 'רָפָא', translit: 'rapha', def: 'To mend, stitch together, cure, and make thoroughly whole in body, soul, and spirit.' },
+        { num: 'G2390', lang: 'Greek', lemma: 'ἰάομαι', translit: 'iaomai', def: 'To cure, heal, and restore to physical and spiritual soundness.' }
+      ],
+      worship: [
+        { num: 'G4352', lang: 'Greek', lemma: 'προσκυνέω', translit: 'proskuneo', def: 'To kiss the hand toward, bow down in reverence, and do heartfelt homage to God.' },
+        { num: 'H7812', lang: 'Hebrew', lemma: 'שָׁחָה', translit: 'shachah', def: 'To depress, prostrate oneself, and bow low in humble reverence and adoration.' }
+      ],
+      mercy: [
+        { num: 'G1656', lang: 'Greek', lemma: 'ἔλεος', translit: 'eleos', def: 'Active compassion toward the afflicted, joined with a desire and power to relieve them.' },
+        { num: 'H2617', lang: 'Hebrew', lemma: 'חֶסֶד', translit: 'chesed', def: 'Steadfast lovingkindness, loyal covenant mercy, and unfailing goodness.' }
+      ],
+      kindness: [
+        { num: 'G5544', lang: 'Greek', lemma: 'χρηστότης', translit: 'chrestotes', def: 'Moral goodness, benignity, usefulness, and tender graciousness in action.' },
+        { num: 'H2617', lang: 'Hebrew', lemma: 'חֶסֶד', translit: 'chesed', def: 'Covenant kindness, faithful affection, and active benevolence.' }
+      ],
+      perseverance: [
+        { num: 'G5281', lang: 'Greek', lemma: 'ὑπομονή', translit: 'hupomone', def: 'Steadfast endurance and patient continuance under trials, holding one’s ground in Christ.' },
+        { num: 'G4343', lang: 'Greek', lemma: 'προσκαρτέρησις', translit: 'proskarteresis', def: 'Persistent constancy and steadfast adherence without fainting.' }
+      ],
+      gratitude: [
+        { num: 'G2169', lang: 'Greek', lemma: 'εὐχαριστία', translit: 'eucharistia', def: 'Grateful language, active thankfulness, and joyful acknowledgment of God’s grace.' },
+        { num: 'H8426', lang: 'Hebrew', lemma: 'תּוֹדָה', translit: 'todah', def: 'Extension of the hand in adoration, confession of praise, and thanksgiving.' }
+      ],
+      righteousness: [
+        { num: 'G1343', lang: 'Greek', lemma: 'δικαιοσύνη', translit: 'dikaiosune', def: 'Equity of character and act; right standing with God and uprightness conforming to His standard.' },
+        { num: 'H6666', lang: 'Hebrew', lemma: 'צְדָקָה', translit: 'tsedaqah', def: 'Rightness, moral rectitude, covenant faithfulness, and vindicating justice.' }
+      ],
+      repentance: [
+        { num: 'G3341', lang: 'Greek', lemma: 'μετάνοια', translit: 'metanoia', def: 'A genuine change of mind and inner direction—turning decisively from sin back toward God.' },
+        { num: 'H7725', lang: 'Hebrew', lemma: 'שׁוּב', translit: 'shub', def: 'To turn back, return home, and be restored to right alignment with God.' }
+      ],
+      salvation: [
+        { num: 'G4991', lang: 'Greek', lemma: 'σωτηρία', translit: 'soteria', def: 'Rescue, deliverance, safety, and eternal preservation through Christ.' },
+        { num: 'H3444', lang: 'Hebrew', lemma: 'יְשׁוּעָה', translit: 'yeshuah', def: 'Deliverance, aid, victory, welfare, and saving help from the Lord.' }
+      ],
+      temptation: [
+        { num: 'G3986', lang: 'Greek', lemma: 'πειρασμός', translit: 'peirasmos', def: 'A putting to proof—either a testing to refine faith or an enticement toward sin.' },
+        { num: 'H4531', lang: 'Hebrew', lemma: 'מַסָּה', translit: 'massah', def: 'A testing, trial, or proving of the heart’s loyalty.' }
+      ],
+      anxiety: [
+        { num: 'G3308', lang: 'Greek', lemma: 'μέριμνα', translit: 'merimna', def: 'Divided-mind care or distracting solicitude (from merizo, to pull in opposite directions).' },
+        { num: 'H1674', lang: 'Hebrew', lemma: 'דְּאָגָה', translit: 'deagah', def: 'Heavy care, heaviness of heart, and fearful apprehension.' }
+      ],
+      fear: [
+        { num: 'G1167', lang: 'Greek', lemma: 'δειλία', translit: 'deilia', def: 'Timidity, cowardice, and shrinking dread (the spirit God has NOT given in 2 Tim 1:7).' },
+        { num: 'H3374', lang: 'Hebrew', lemma: 'יִרְאָה', translit: 'yirah', def: 'Reverence, awe, or trembling dread depending on whether directed toward God or danger.' }
+      ],
+      strength: [
+        { num: 'G1411', lang: 'Greek', lemma: 'δύναμις', translit: 'dunamis', def: 'Inherent power, miraculous ability, and spiritual might enabled by God.' },
+        { num: 'H5797', lang: 'Hebrew', lemma: 'עֹז', translit: 'oz', def: 'Strength, might, refuge, and fortified vigor given by the Lord.' }
+      ],
+      unity: [
+        { num: 'G1775', lang: 'Greek', lemma: 'ἑνότης', translit: 'henotes', def: 'Oneness, unanimity, and harmonious spiritual accord in the body of Christ.' },
+        { num: 'H3162', lang: 'Hebrew', lemma: 'יַחַד', translit: 'yachad', def: 'Unitedness, togetherness, and dwelling in one accord.' }
+      ],
+      service: [
+        { num: 'G1248', lang: 'Greek', lemma: 'διακονία', translit: 'diakonia', def: 'Humble attendance, active ministration, and practical service rendered to God and others.' },
+        { num: 'H5656', lang: 'Hebrew', lemma: 'עֲבֹדָה', translit: 'abodah', def: 'Work, ministry, and devoted labor performed as worship to God.' }
+      ],
+      generosity: [
+        { num: 'G572', lang: 'Greek', lemma: 'ἁπλότης', translit: 'haplotes', def: 'Singleness of heart, open-handed liberality, and sincere generosity without hidden motive.' },
+        { num: 'H5081', lang: 'Hebrew', lemma: 'נָדִיב', translit: 'nadib', def: 'Voluntary, noble-hearted, liberal, and willing to give freely.' }
+      ],
+      contentment: [
+        { num: 'G841', lang: 'Greek', lemma: 'αὐτάρκεια', translit: 'autarkeia', def: 'An inner sufficiency in Christ that rests satisfied regardless of outward circumstances.' },
+        { num: 'H7521', lang: 'Hebrew', lemma: 'רָצָה', translit: 'ratsah', def: 'To be pleased with, satisfied, and delighting in what God provides.' }
+      ],
+      discipline: [
+        { num: 'G3809', lang: 'Greek', lemma: 'παιδεία', translit: 'paideia', def: 'Fatherly tutorage, training, instruction, and loving corrective nurture.' },
+        { num: 'H4148', lang: 'Hebrew', lemma: 'מוּסָר', translit: 'musar', def: 'Chastening, moral instruction, warning, and character-shaping correction.' }
+      ],
+      truth: [
+        { num: 'G225', lang: 'Greek', lemma: 'ἀλήθεια', translit: 'aletheia', def: 'Unveiled reality, verity, and dependability—what accords fully with God’s nature and word.' },
+        { num: 'H571', lang: 'Hebrew', lemma: 'אֱמֶת', translit: 'emeth', def: 'Stability, certainty, trustworthiness, and enduring truth.' }
+      ],
+      justice: [
+        { num: 'H4941', lang: 'Hebrew', lemma: 'מִשְׁפָּט', translit: 'mishpat', def: 'Right judgment, equity, fair verdict, and restorative defense of the vulnerable.' },
+        { num: 'G2920', lang: 'Greek', lemma: 'κρίσις', translit: 'krisis', def: 'Righteous decision, impartial justice, and discerning judgment.' }
+      ],
+      integrity: [
+        { num: 'H8537', lang: 'Hebrew', lemma: 'תֹּם', translit: 'tom', def: 'Completeness, moral wholeness, innocence, and undivided uprightness of heart.' },
+        { num: 'G861', lang: 'Greek', lemma: 'ἀφθαρσία', translit: 'aphtharsia', def: 'Incorruptibility, sincerity, and unblemished soundness of character.' }
+      ],
+      fasting: [
+        { num: 'G3521', lang: 'Greek', lemma: 'νηστεία', translit: 'nesteia', def: 'Voluntary abstinence from food for spiritual focus, humility, and earnest prayer.' },
+        { num: 'H6685', lang: 'Hebrew', lemma: 'צוֹם', translit: 'tsom', def: 'A fast—setting aside nourishment to seek God’s face with humility.' }
+      ],
+      evangelism: [
+        { num: 'G2097', lang: 'Greek', lemma: 'εὐαγγελίζω', translit: 'euaggelizo', def: 'To announce good news, declare the glad tidings of Christ’s kingdom and salvation.' },
+        { num: 'H1319', lang: 'Hebrew', lemma: 'בָּשַׂר', translit: 'basar', def: 'To bear glad tidings, publish good news, and proclaim God’s deliverance.' }
+      ],
+      faithfulness: [
+        { num: 'H530', lang: 'Hebrew', lemma: 'אֱמוּנָה', translit: 'emunah', def: 'Steadfast reliability, unswerving loyalty, and moral fidelity.' },
+        { num: 'G4103', lang: 'Greek', lemma: 'πιστός', translit: 'pistos', def: 'Trustworthy, reliable, and steadfastly faithful in executing what is entrusted.' }
+      ],
+      gentleness: [
+        { num: 'G4240', lang: 'Greek', lemma: 'πραΰτης', translit: 'prautes', def: 'Mildness, humble strength under control, and considerate meekness.' },
+        { num: 'H6038', lang: 'Hebrew', lemma: 'עֲנָוָה', translit: 'anavah', def: 'Gentleness, mildness, and gracious lowliness.' }
+      ],
+      'self-control': [
+        { num: 'G1466', lang: 'Greek', lemma: 'ἐγκράτεια', translit: 'egkrateia', def: 'Inner mastery and dominion over one’s desires and impulses through the Holy Spirit.' },
+        { num: 'G4995', lang: 'Greek', lemma: 'σωφρονισμός', translit: 'sophronismos', def: 'Soundness of mind, sober judgment, and disciplined self-restraint.' }
+      ],
+      stewardship: [
+        { num: 'G3622', lang: 'Greek', lemma: 'οἰκονομία', translit: 'oikonomia', def: 'Household administration—faithful management of resources, gifts, and mysteries entrusted by God.' },
+        { num: 'G3623', lang: 'Greek', lemma: 'οἰκονόμος', translit: 'oikonomos', def: 'A trusted manager or overseer accountable to the Master.' }
+      ],
+      friendship: [
+        { num: 'G5384', lang: 'Greek', lemma: 'φίλος', translit: 'philos', def: 'Dear, fond, and warmly devoted companion bound in mutual affection and loyalty.' },
+        { num: 'H7453', lang: 'Hebrew', lemma: 'רֵעַ', translit: 'rea', def: 'An associate, trusted companion, and loyal neighbor.' }
+      ],
+      anger: [
+        { num: 'G3709', lang: 'Greek', lemma: 'ὀργή', translit: 'orge', def: 'Settled indignation or wrath; contrasted with sudden flare-up (thumos).' },
+        { num: 'H639', lang: 'Hebrew', lemma: 'אַף', translit: 'aph', def: 'Literally nostril (from rapid breathing in passion); anger or indignation.' }
+      ],
+      pride: [
+        { num: 'G5243', lang: 'Greek', lemma: 'ὑπερηφανία', translit: 'huperephania', def: 'Haughtiness, showing oneself above others, and self-exalting arrogance.' },
+        { num: 'H1347', lang: 'Hebrew', lemma: 'גָּאוֹן', translit: 'gaon', def: 'Swelling arrogance, pomp, or haughty self-importance.' }
+      ],
+      comfort: [
+        { num: 'G3874', lang: 'Greek', lemma: 'παράκλησις', translit: 'paraklesis', def: 'A calling alongside to console, strengthen, encourage, and lift the weary heart.' },
+        { num: 'H5162', lang: 'Hebrew', lemma: 'נָחַם', translit: 'nacham', def: 'To sigh with compassion, console, and bring relief to sorrow.' }
+      ],
+      guidance: [
+        { num: 'G3594', lang: 'Greek', lemma: 'ὁδηγέω', translit: 'hodegeo', def: 'To show the way, lead along a path, and teach step-by-step (used of the Spirit in John 16:13).' },
+        { num: 'H5148', lang: 'Hebrew', lemma: 'נָחָה', translit: 'nachah', def: 'To lead, conduct safely, and govern along the right path.' }
+      ],
+      'holy spirit': [
+        { num: 'G4151', lang: 'Greek', lemma: 'πνεῦμα', translit: 'pneuma', def: 'Breath, wind, and Spirit—the life-giving third Person of the Trinity indwelling believers.' },
+        { num: 'H7307', lang: 'Hebrew', lemma: 'רוּחַ', translit: 'ruach', def: 'Wind, breath, and animating Spirit of God empowering creation and prophecy.' }
+      ],
+      covenant: [
+        { num: 'H1285', lang: 'Hebrew', lemma: 'בְּרִית', translit: 'berith', def: 'A solemn, binding pact or alliance established by oath and blood.' },
+        { num: 'G1242', lang: 'Greek', lemma: 'διαθήκη', translit: 'diatheke', def: 'A disposition, testament, and sovereign covenant of grace enacted by God.' }
+      ],
+      suffering: [
+        { num: 'G3804', lang: 'Greek', lemma: 'πάθημα', translit: 'pathema', def: 'Hardship, affliction, or endured pain—often sharing in Christ’s path toward glory.' },
+        { num: 'H6040', lang: 'Hebrew', lemma: 'עֳנִי', translit: 'oni', def: 'Affliction, depression, and humbling trial where the Lord sees and delivers.' }
+      ],
+      rest: [
+        { num: 'G372', lang: 'Greek', lemma: 'ἀνάπαυσις', translit: 'anapausis', def: 'Refreshing intermission, ceasing from weary labor, and deep inward repose in Christ.' },
+        { num: 'H4496', lang: 'Hebrew', lemma: 'מְנוּחָה', translit: 'menuchah', def: 'Quiet resting place, settled stillness, and peaceful security.' }
+      ],
+      renewal: [
+        { num: 'G342', lang: 'Greek', lemma: 'ἀνακαίνωσις', translit: 'anakainosis', def: 'Renovation and qualitative making new of the mind and inner person.' },
+        { num: 'H2318', lang: 'Hebrew', lemma: 'חָדַשׁ', translit: 'chadash', def: 'To rebuild, repair, refresh, and make brand new.' }
+      ],
+      discipleship: [
+        { num: 'G3101', lang: 'Greek', lemma: 'μαθητής', translit: 'mathetes', def: 'A learner, apprentice, and devoted pupil who follows both the teaching and life of the Master.' },
+        { num: 'G190', lang: 'Greek', lemma: 'ἀκολουθέω', translit: 'akoloutheo', def: 'To walk in the same road, accompany closely, and follow as a committed disciple.' }
+      ],
+      blessing: [
+        { num: 'G2129', lang: 'Greek', lemma: 'εὐλογία', translit: 'eulogia', def: 'Fine speaking, benediction, and abundant spiritual favor bestowed by God.' },
+        { num: 'H1293', lang: 'Hebrew', lemma: 'בְּרָכָה', translit: 'berakah', def: 'Benediction, prosperity, and a gift of divine favor.' }
+      ],
+      purpose: [
+        { num: 'G4286', lang: 'Greek', lemma: 'πρόθεσις', translit: 'prothesis', def: 'A setting forth beforehand; God’s deliberate, sovereign design and plan.' },
+        { num: 'H6098', lang: 'Hebrew', lemma: 'עֵצָה', translit: 'etsah', def: 'Counsel, wise plan, and settled purpose that stands forever.' }
+      ],
+      marriage: [
+        { num: 'G1062', lang: 'Greek', lemma: 'γάμος', translit: 'gamos', def: 'Wedding union and covenantal bond picturing Christ and His Church.' },
+        { num: 'H1692', lang: 'Hebrew', lemma: 'דָּבַק', translit: 'dabaq', def: 'To cling, cleave closely, and be joined together in lasting covenant.' }
+      ],
+      protection: [
+        { num: 'H4268', lang: 'Hebrew', lemma: 'מַחְסֶה', translit: 'machseh', def: 'A shelter from storm or danger; trusted refuge and safe covering in God.' },
+        { num: 'G5442', lang: 'Greek', lemma: 'φυλάσσω', translit: 'phulasso', def: 'To watch over, guard, and keep safely from harm.' }
+      ],
+      provision: [
+        { num: 'H7200', lang: 'Hebrew', lemma: 'רָאָה', translit: 'raah', def: 'To see ahead and provide—as in Jehovah-Jireh, “the LORD will see to it / provide.”' },
+        { num: 'G4137', lang: 'Greek', lemma: 'πληρόω', translit: 'pleroo', def: 'To fill to the full, supply liberally, and leave nothing lacking.' }
+      ]
     };
 
     let topicalVerseTimer = null;
     let topicalVerseReqSeq = 0;
     const topicalVerseCache = {};
+    let currentTopicalVerses = [];
+    let currentTopicalVerseTopic = '';
+    let topicalVersesExpandedMore = false;
+
+    let topicalStrongsOpen = false;
+    let topicalStrongsReqSeq = 0;
+    const topicalStrongsCache = {};
+    let latestTopicalStrongsEntries = [];
+
+    function getCanonicalTopicKey(topic) {
+      if (!topic || typeof topic !== 'string') return '';
+      const key = topic.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!key) return '';
+      if (TOPIC_VERSES_MAP[key] || TOPIC_STRONGS_MAP[key]) return key;
+      const mapped = TOPIC_VERSE_SYNONYMS[key];
+      if (mapped) return mapped;
+      return key;
+    }
 
     function getCuratedTopicVerses(topic) {
-      if (!topic || typeof topic !== 'string') return null;
-      const key = topic.trim().toLowerCase().replace(/\s+/g, ' ');
-      if (!key) return null;
-      if (TOPIC_VERSES_MAP[key]) return TOPIC_VERSES_MAP[key];
-      const mapped = TOPIC_VERSE_SYNONYMS[key];
-      if (mapped && TOPIC_VERSES_MAP[mapped]) return TOPIC_VERSES_MAP[mapped];
-      return null;
+      const canonical = getCanonicalTopicKey(topic);
+      if (!canonical) return null;
+      return TOPIC_VERSES_MAP[canonical] ? TOPIC_VERSES_MAP[canonical].slice() : null;
+    }
+
+    function getCuratedTopicStrongs(topic) {
+      const canonical = getCanonicalTopicKey(topic);
+      if (!canonical) return null;
+      return TOPIC_STRONGS_MAP[canonical] ? TOPIC_STRONGS_MAP[canonical].slice() : null;
+    }
+
+    function stripStrongsHtml(html) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(html).replace(/<br\s*\/?>/gi, ' ').replace(/<\/p>/gi, ' ');
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function toggleTopicalStrongsView(forceState) {
+      const panel = document.getElementById('topicalStrongsPanel');
+      const btn = document.getElementById('topicalStrongsToggleBtn');
+      if (!panel || !btn) return;
+      topicalStrongsOpen = typeof forceState === 'boolean' ? forceState : !topicalStrongsOpen;
+      btn.setAttribute('aria-expanded', topicalStrongsOpen ? 'true' : 'false');
+      btn.classList.toggle('is-active', topicalStrongsOpen);
+      if (!topicalStrongsOpen) {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.style.display = 'flex';
+      const topic = (document.getElementById('topicalTopic')?.value || '').trim();
+      loadTopicalStrongsForTopic(topic);
+    }
+
+    function renderTopicalStrongsPanel(topic, entries, statusMsg = '') {
+      const panel = document.getElementById('topicalStrongsPanel');
+      if (!panel || !topicalStrongsOpen) return;
+
+      const cleanTopic = (topic || '').trim();
+      const blbUrl = (APP_CONFIG?.endpoints?.blueLetterBibleSearchBase || 'https://www.blueletterbible.org/search/search.cfm?Criteria=') +
+        encodeURIComponent(cleanTopic || 'faith') + '&t=KJV#s=s_primary_0_1';
+
+      if (!cleanTopic) {
+        latestTopicalStrongsEntries = [];
+        panel.innerHTML =
+          '<div class="strongs-panel-header">' +
+            '<span class="strongs-panel-title">Strong&#39;s Hebrew &amp; Greek Lexicon</span>' +
+            '<button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="toggleTopicalStrongsView(false)" aria-label="Close Strong\'s definition">✕</button>' +
+          '</div>' +
+          '<div class="meta-hint">Type or choose a topic above to view its Strong&#39;s Hebrew &amp; Greek definition.</div>';
+        return;
+      }
+
+      if (statusMsg) {
+        panel.innerHTML =
+          '<div class="strongs-panel-header">' +
+            '<span class="strongs-panel-title">Strong&#39;s Lexicon &mdash; ' + escapeCatalystHtml(cleanTopic) + '</span>' +
+            '<button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="toggleTopicalStrongsView(false)" aria-label="Close Strong\'s definition">✕</button>' +
+          '</div>' +
+          '<div class="meta-hint" style="font-style:italic;">' + escapeCatalystHtml(statusMsg) + '</div>';
+        return;
+      }
+
+      latestTopicalStrongsEntries = Array.isArray(entries) ? entries : [];
+      let bodyHtml = '';
+      if (latestTopicalStrongsEntries.length > 0) {
+        bodyHtml = latestTopicalStrongsEntries.map(item => {
+          const langBadge = (item.lang ? item.lang + ' · ' : '') + (item.num || 'Strong\'s');
+          return '<div class="strongs-entry">' +
+            '<div class="strongs-entry-head">' +
+              '<span class="strongs-num-badge">' + escapeCatalystHtml(langBadge) + '</span>' +
+              (item.lemma ? '<span class="strongs-lemma">' + escapeCatalystHtml(item.lemma) + '</span>' : '') +
+              (item.translit ? '<span class="strongs-translit">(' + escapeCatalystHtml(item.translit) + ')</span>' : '') +
+            '</div>' +
+            '<div class="strongs-def-text">' + escapeCatalystHtml(item.def || '') + '</div>' +
+          '</div>';
+        }).join('');
+      } else {
+        bodyHtml = '<div class="meta-hint">No direct Strong&#39;s lexicon entry was returned for &ldquo;' + escapeCatalystHtml(cleanTopic) + '&rdquo;. Use the Blue Letter Bible concordance link below for a full Hebrew &amp; Greek search.</div>';
+      }
+
+      const actionButtons = latestTopicalStrongsEntries.length > 0
+        ? '<button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="applyStrongsToTopicDef()" title="Copy Strong\'s summary into the Topic Definition field">Use in Definition</button>' +
+          '<button type="button" class="btn btn-sm btn-primary btn-compact" onclick="insertTopicalStrongsToNotes()" title="Insert Strong\'s Hebrew &amp; Greek entries into Topical Notes">+ Insert to Notes</button>'
+        : '';
+
+      panel.innerHTML =
+        '<div class="strongs-panel-header">' +
+          '<span class="strongs-panel-title">Strong&#39;s Lexicon &mdash; ' + escapeCatalystHtml(cleanTopic) + '</span>' +
+          '<div class="strongs-panel-actions">' +
+            actionButtons +
+            '<button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="toggleTopicalStrongsView(false)" aria-label="Close Strong\'s definition">✕</button>' +
+          '</div>' +
+        '</div>' +
+        bodyHtml +
+        '<div class="strongs-panel-footer">' +
+          '<span class="meta-hint">Hebrew (H) &amp; Greek (G) root study</span>' +
+          '<a href="' + blbUrl + '" target="_blank" rel="noopener noreferrer" style="color:var(--gold); font-weight:600; text-decoration:underline;">📖 Open Full Strong&#39;s Concordance ↗</a>' +
+        '</div>';
+    }
+
+    async function loadTopicalStrongsForTopic(topic) {
+      if (!topicalStrongsOpen) return;
+      const reqId = ++topicalStrongsReqSeq;
+      const clean = (topic || '').trim();
+      if (!clean) {
+        renderTopicalStrongsPanel('', []);
+        return;
+      }
+
+      const curated = getCuratedTopicStrongs(clean);
+      if (curated && curated.length > 0) {
+        renderTopicalStrongsPanel(clean, curated);
+        return;
+      }
+
+      const cacheKey = clean.toLowerCase();
+      if (topicalStrongsCache[cacheKey]) {
+        renderTopicalStrongsPanel(clean, topicalStrongsCache[cacheKey]);
+        return;
+      }
+
+      renderTopicalStrongsPanel(clean, [], 'Looking up Strong\'s Hebrew & Greek lexicon for "' + clean + '"...');
+      try {
+        const base = APP_CONFIG?.endpoints?.bollsStrongsBase || 'https://bolls.life/dictionary-definition/BDBT/';
+        const res = await fetch(base + encodeURIComponent(clean) + '/');
+        if (reqId !== topicalStrongsReqSeq) return;
+        if (res.ok) {
+          const rows = await res.json();
+          if (reqId !== topicalStrongsReqSeq) return;
+          if (Array.isArray(rows) && rows.length > 0) {
+            const seenNums = new Set();
+            const parsed = [];
+            for (const row of rows) {
+              const num = String(row.topic || '').trim().toUpperCase();
+              if (!num || seenNums.has(num)) continue;
+              seenNums.add(num);
+              const lang = num.startsWith('G') ? 'Greek' : (num.startsWith('H') ? 'Hebrew' : 'Lexicon');
+              const shortDef = stripStrongsHtml(row.short_definition || '');
+              const fullDef = stripStrongsHtml(row.definition || '');
+              const rawDef = shortDef && fullDef && fullDef.length > shortDef.length
+                ? (shortDef + ' — ' + fullDef.slice(0, 240) + (fullDef.length > 240 ? '…' : ''))
+                : (shortDef || fullDef.slice(0, 260) + (fullDef.length > 260 ? '…' : ''));
+              if (!rawDef) continue;
+              parsed.push({
+                num,
+                lang,
+                lemma: String(row.lexeme || '').trim(),
+                translit: String(row.transliteration || row.pronunciation || '').trim(),
+                def: rawDef
+              });
+              if (parsed.length >= 4) break;
+            }
+            if (parsed.length > 0) {
+              topicalStrongsCache[cacheKey] = parsed;
+              renderTopicalStrongsPanel(clean, parsed);
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Strong\'s lookup failed:', err);
+      }
+      if (reqId === topicalStrongsReqSeq) {
+        renderTopicalStrongsPanel(clean, []);
+      }
+    }
+
+    function applyStrongsToTopicDef() {
+      const defInput = document.getElementById('topicalDef');
+      if (!defInput || !latestTopicalStrongsEntries.length) return;
+      const summary = latestTopicalStrongsEntries.slice(0, 2).map(e => {
+        const label = e.num + (e.translit ? ' (' + e.translit + ')' : '');
+        return label + ': ' + e.def;
+      }).join(' | ');
+      defInput.value = summary;
+      showToast("Updated Topic Definition with Strong's lexicon");
+    }
+
+    function insertTopicalStrongsToNotes() {
+      const topic = (document.getElementById('topicalTopic')?.value || '').trim();
+      if (!latestTopicalStrongsEntries.length) {
+        showToast("No Strong's definition loaded");
+        return;
+      }
+      const lines = latestTopicalStrongsEntries.map(e => {
+        const header = '**' + e.num + '**' +
+          (e.lemma ? ' ' + e.lemma : '') +
+          (e.translit ? ' (*' + e.translit + '*)' : '') +
+          (e.lang ? ' [' + e.lang + ']' : '');
+        return '- ' + header + ' — ' + e.def;
+      });
+      const md = "\n\n### 📖 Strong's Lexicon: " + (topic ? topic.toUpperCase() : 'WORD STUDY') + "\n" + lines.join("\n") + "\n";
+      appendTopicalJournal(md);
+      showToast("Inserted Strong's definition into Topical Notes");
     }
 
     function selectSuggestedTopicVerse(ref) {
@@ -7620,7 +8562,7 @@ function closeModal() {
       const activeNorm = typeof normalizeBibleRefForChip === 'function'
         ? normalizeBibleRefForChip(currentScripture?.reference || '').toLowerCase()
         : (currentScripture?.reference || '').trim().toLowerCase();
-      list.querySelectorAll('.verse-chip').forEach(btn => {
+      list.querySelectorAll('.verse-chip[data-ref]').forEach(btn => {
         const ref = btn.dataset.ref || btn.textContent || '';
         const chipNorm = typeof normalizeBibleRefForChip === 'function'
           ? normalizeBibleRefForChip(ref).toLowerCase()
@@ -7629,7 +8571,7 @@ function closeModal() {
       });
     }
 
-    function renderSuggestedTopicVerses(refs, statusText = '') {
+    function renderSuggestedTopicVerses(refs, statusText = '', opts = {}) {
       const wrap = document.getElementById('topicalSuggestedVersesWrap');
       const list = document.getElementById('topicalSuggestedVersesList');
       if (!wrap || !list) return;
@@ -7646,10 +8588,12 @@ function closeModal() {
       }
 
       if (!Array.isArray(refs) || refs.length === 0) {
+        currentTopicalVerses = [];
         wrap.style.display = 'none';
         return;
       }
 
+      currentTopicalVerses = refs.slice();
       wrap.style.display = 'flex';
       refs.forEach(ref => {
         const btn = document.createElement('button');
@@ -7657,77 +8601,128 @@ function closeModal() {
         btn.className = 'verse-chip';
         btn.dataset.ref = ref;
         btn.textContent = ref;
-        btn.title = 'Click to insert ' + ref + ' into the verse selector';
+        btn.title = 'Click to load ' + ref + ' into the verse selector';
         btn.onclick = () => selectSuggestedTopicVerse(ref);
         list.appendChild(btn);
       });
+
+      if (opts.canLoadMore !== false && currentTopicalVerseTopic && !topicalVersesExpandedMore) {
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'verse-chip verse-chip-more';
+        moreBtn.textContent = opts.loadingMore ? 'Finding more...' : '+ Find More Verses';
+        moreBtn.disabled = Boolean(opts.loadingMore);
+        moreBtn.title = 'Search Scripture for additional verses on "' + currentTopicalVerseTopic + '"';
+        moreBtn.onclick = () => loadMoreTopicalSuggestedVerses();
+        list.appendChild(moreBtn);
+      }
+
       syncSuggestedTopicVerseHighlight();
+    }
+
+    async function fetchBollsVersesForTopic(topic, limit = 12, excludeSet = new Set()) {
+      const searchBase = (APP_CONFIG?.endpoints?.bollsSearchBase || 'https://bolls.life/search/YLT/?search=').replace('/YLT/', '/KJV/');
+      const res = await fetch(searchBase + encodeURIComponent(topic));
+      if (!res.ok) return [];
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) return [];
+
+      const picked = [];
+      const seenRefs = new Set(Array.from(excludeSet).map(r => r.toLowerCase()));
+      const seenBooks = new Set();
+
+      // Prefer one verse per book first for breadth across Scripture
+      for (const row of rows) {
+        const bookName = BIBLE_BOOKS[(Number(row.book) || 0) - 1];
+        if (!bookName || !row.chapter || !row.verse) continue;
+        const ref = bookName + ' ' + row.chapter + ':' + row.verse;
+        const norm = ref.toLowerCase();
+        if (!seenBooks.has(bookName) && !seenRefs.has(norm)) {
+          seenBooks.add(bookName);
+          seenRefs.add(norm);
+          picked.push(ref);
+          if (picked.length >= limit) break;
+        }
+      }
+      if (picked.length < limit) {
+        for (const row of rows) {
+          const bookName = BIBLE_BOOKS[(Number(row.book) || 0) - 1];
+          if (!bookName || !row.chapter || !row.verse) continue;
+          const ref = bookName + ' ' + row.chapter + ':' + row.verse;
+          const norm = ref.toLowerCase();
+          if (!seenRefs.has(norm)) {
+            seenRefs.add(norm);
+            picked.push(ref);
+            if (picked.length >= limit) break;
+          }
+        }
+      }
+      return picked;
+    }
+
+    async function loadMoreTopicalSuggestedVerses() {
+      const topic = currentTopicalVerseTopic;
+      if (!topic) return;
+      const reqId = topicalVerseReqSeq;
+      renderSuggestedTopicVerses(currentTopicalVerses, '', { loadingMore: true });
+      try {
+        const existingNorm = new Set(currentTopicalVerses.map(r => r.split('-')[0].trim().toLowerCase()));
+        currentTopicalVerses.forEach(r => existingNorm.add(r.toLowerCase()));
+        const extra = await fetchBollsVersesForTopic(topic, 12, existingNorm);
+        if (reqId !== topicalVerseReqSeq) return;
+        topicalVersesExpandedMore = true;
+        if (extra.length > 0) {
+          const merged = currentTopicalVerses.concat(extra);
+          topicalVerseCache[topic.toLowerCase()] = merged;
+          renderSuggestedTopicVerses(merged, '', { canLoadMore: false });
+          showToast('Added ' + extra.length + ' more verses on ' + topic);
+        } else {
+          renderSuggestedTopicVerses(currentTopicalVerses, '', { canLoadMore: false });
+          showToast('No additional Scripture matches found for "' + topic + '"');
+        }
+      } catch (e) {
+        if (reqId === topicalVerseReqSeq) {
+          renderSuggestedTopicVerses(currentTopicalVerses, '', { canLoadMore: true });
+          showToast('Could not search additional verses right now');
+        }
+      }
     }
 
     function updateTopicalSuggestedVerses(topic) {
       clearTimeout(topicalVerseTimer);
       const reqId = ++topicalVerseReqSeq;
       const clean = (topic || '').trim();
+      currentTopicalVerseTopic = clean;
+      topicalVersesExpandedMore = false;
+
       if (!clean || clean.length < 2) {
         renderSuggestedTopicVerses([]);
         return;
       }
 
-      const curated = getCuratedTopicVerses(clean);
-      if (curated) {
-        renderSuggestedTopicVerses(curated);
+      const cacheKey = clean.toLowerCase();
+      if (topicalVerseCache[cacheKey]) {
+        const cached = topicalVerseCache[cacheKey];
+        topicalVersesExpandedMore = cached.length > 14;
+        renderSuggestedTopicVerses(cached, '', { canLoadMore: !topicalVersesExpandedMore });
         return;
       }
 
-      const cacheKey = clean.toLowerCase();
-      if (topicalVerseCache[cacheKey]) {
-        renderSuggestedTopicVerses(topicalVerseCache[cacheKey]);
+      const curated = getCuratedTopicVerses(clean);
+      if (curated) {
+        renderSuggestedTopicVerses(curated, '', { canLoadMore: true });
         return;
       }
 
       renderSuggestedTopicVerses([], 'Finding verses on "' + clean + '"...');
       topicalVerseTimer = setTimeout(async () => {
         try {
-          const searchBase = (APP_CONFIG?.endpoints?.bollsSearchBase || 'https://bolls.life/search/YLT/?search=').replace('/YLT/', '/KJV/');
-          const res = await fetch(searchBase + encodeURIComponent(clean));
+          const picked = await fetchBollsVersesForTopic(clean, 12);
           if (reqId !== topicalVerseReqSeq) return;
-          if (res.ok) {
-            const rows = await res.json();
-            if (reqId !== topicalVerseReqSeq) return;
-            if (Array.isArray(rows) && rows.length > 0) {
-              const picked = [];
-              const seenRefs = new Set();
-              const seenBooks = new Set();
-              // Prefer one verse per book first for breadth across Scripture
-              for (const row of rows) {
-                const bookName = BIBLE_BOOKS[(Number(row.book) || 0) - 1];
-                if (!bookName || !row.chapter || !row.verse) continue;
-                const ref = bookName + ' ' + row.chapter + ':' + row.verse;
-                if (!seenBooks.has(bookName) && !seenRefs.has(ref)) {
-                  seenBooks.add(bookName);
-                  seenRefs.add(ref);
-                  picked.push(ref);
-                  if (picked.length >= 6) break;
-                }
-              }
-              if (picked.length < 6) {
-                for (const row of rows) {
-                  const bookName = BIBLE_BOOKS[(Number(row.book) || 0) - 1];
-                  if (!bookName || !row.chapter || !row.verse) continue;
-                  const ref = bookName + ' ' + row.chapter + ':' + row.verse;
-                  if (!seenRefs.has(ref)) {
-                    seenRefs.add(ref);
-                    picked.push(ref);
-                    if (picked.length >= 6) break;
-                  }
-                }
-              }
-              if (picked.length > 0) {
-                topicalVerseCache[cacheKey] = picked;
-                renderSuggestedTopicVerses(picked);
-                return;
-              }
-            }
+          if (picked.length > 0) {
+            topicalVerseCache[cacheKey] = picked;
+            renderSuggestedTopicVerses(picked, '', { canLoadMore: true });
+            return;
           }
         } catch (e) {
           console.warn('Topic verse search failed:', e);
@@ -7755,6 +8750,7 @@ function closeModal() {
       } catch (e) {}
 
       updateTopicalSuggestedVerses(clean);
+      if (topicalStrongsOpen) loadTopicalStrongsForTopic(clean);
 
       if (!clean) {
         if (defInput) {
@@ -7946,6 +8942,8 @@ function closeModal() {
         }
         localStorage.removeItem(TOPICAL_TOPIC_KEY);
         renderSuggestedTopicVerses([]);
+        toggleTopicalStrongsView(false);
+        latestTopicalStrongsEntries = [];
         const tpl = getDefaultTemplate();
         const area = document.getElementById('topicalJournalText');
         const editor = document.getElementById('topicalJournalEditor');
@@ -8394,6 +9392,7 @@ function closeModal() {
       arrangeModeByType[type] = Boolean(enabled);
       if (enabled) {
         if (typeof closeSpellPopover === 'function') closeSpellPopover();
+        if (typeof hideFloatingFormatBar === 'function') hideFloatingFormatBar();
         renderArrangeSurface(type);
         els.editor.style.display = 'none';
         els.arrange.style.display = 'flex';

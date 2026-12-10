@@ -6,6 +6,7 @@
     "bibleApiBase": "https://bible-api.com/",
     "bollsChapterBase": "https://bolls.life/get-chapter/YLT/",
     "bollsSearchBase": "https://bolls.life/search/YLT/?search=",
+    "bollsStrongsBase": "https://bolls.life/dictionary-definition/BDBT/",
     "dictionaryApiBase": "https://api.dictionaryapi.dev/api/v2/entries/en/",
     "cloudSyncBase": "https://extendsclass.com/api/json-storage/bin",
     "bibleHubBase": "https://biblehub.com/",
