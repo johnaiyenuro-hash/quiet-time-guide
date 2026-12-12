@@ -295,7 +295,61 @@
     }
     .verse-num-badge.active {
       border-color: var(--gold);
-      background: rgba(212, 175, 55, 0.2);
+      background: var(--gold);
+      color: var(--btn-primary-text);
+    }
+    body.theme-light .verse-num-badge.active,
+    body.theme-sepia .verse-num-badge.active {
+      color: #ffffff;
+    }
+    .verse-line {
+      margin-bottom: 0.5rem;
+      padding: 0.14rem 0.35rem;
+      margin-left: -0.35rem;
+      margin-right: -0.35rem;
+      border-radius: 5px;
+      transition: background 0.15s ease;
+    }
+    .verse-line.is-selected-verse {
+      background: rgba(212, 175, 55, 0.1);
+    }
+    body.theme-light .verse-line.is-selected-verse {
+      background: rgba(180, 83, 9, 0.08);
+    }
+    body.theme-sepia .verse-line.is-selected-verse {
+      background: rgba(140, 98, 39, 0.1);
+    }
+    .verse-selection-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+    }
+    .verse-selection-bar.is-visible {
+      display: flex;
+    }
+    .verse-selection-info {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .verse-selection-ref {
+      font-family: var(--font-ui);
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .verse-selection-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
     }
     .verse-word {
       cursor: pointer;
@@ -609,6 +663,9 @@
       flex-wrap: wrap;
       align-items: center;
       margin-top: 0.5rem;
+      max-height: 112px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
     }
     .question-dropdown-studio {
       background: var(--surface-elevated);
@@ -2344,6 +2401,12 @@
         position: static;
         padding: 0.85rem 0.95rem;
       }
+      .verse-selection-bar {
+        align-items: flex-start;
+      }
+      .verse-selection-actions {
+        width: 100%;
+      }
       .verse-text {
         font-size: 1.08rem;
         line-height: 1.78;
@@ -2640,7 +2703,7 @@
           <a id="bibleHubLinkBtn" href="https://biblehub.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-link-plain" onclick="handleBibleHubClick(event)" title="Compare 30+ translations on BibleHub Parallel">
             🌐 BibleHub Parallel
           </a>
-          <button type="button" class="btn btn-sm" onclick="insertCurrentScripture()" title="Insert passage into active note">
+          <button type="button" id="insertScriptureHeaderBtn" class="btn btn-sm" onclick="insertCurrentScripture()" title="Insert passage into active note">
             + Insert to Notes
           </button>
         </div>
@@ -2680,6 +2743,17 @@
 
       <div class="verse-box" id="verseBox" style="display:none;">
         <div id="verseDisplay" class="verse-text"></div>
+        <div id="verseSelectionBar" class="verse-selection-bar" aria-live="polite">
+          <div class="verse-selection-info">
+            <span class="meta-label">Selected:</span>
+            <span id="verseSelectionSummary" class="verse-selection-ref"></span>
+            <span id="verseSelectionCount"></span>
+          </div>
+          <div class="verse-selection-actions">
+            <button type="button" id="verseSelectionInsertBtn" class="btn btn-sm btn-primary" onclick="insertSelectedVersesToActiveNote()">+ Insert Selected</button>
+            <button type="button" class="btn btn-sm btn-subtle" onclick="clearSelectedVerses()" title="Clear selected verses and return to the whole passage">Clear</button>
+          </div>
+        </div>
       </div>
 
       <!-- WORD TOOLBAR & LIVE DICTIONARY: ALWAYS DIRECTLY UNDER VERSE BOX -->
@@ -2728,7 +2802,7 @@
               <div class="target-verse-row">
                 <div id="targetVerseSelectWrap" class="target-verse-select-wrap" style="display:none;">
                   <label for="targetVerseSelect" class="meta-label">Target Verse:</label>
-                  <select id="targetVerseSelect" class="text-input target-verse-select" onchange="setTargetVerse(this.value)">
+                  <select id="targetVerseSelect" class="text-input target-verse-select" onchange="onTargetVerseDropdownChange(this.value)">
                   </select>
                 </div>
                 <div class="target-verse-actions">
@@ -2786,7 +2860,7 @@
                 <span class="has-tooltip" data-tooltip="Rhema (Greek: ῥῆμα): The specific, living, spoken word of God personalized to your heart and circumstances by the Holy Spirit.">📝 Notes (Rhema) <span class="term-help-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"></circle><line x1="8" y1="7" x2="8" y2="12"></line><line x1="8" y1="4" x2="8.01" y2="4"></line></svg></span></span>
               </div>
               <div class="studio-actions">
-                <button type="button" class="btn btn-sm" onclick="insertCurrentScripture()" title="Insert scripture into notes">+ Scripture</button>
+                <button type="button" id="insertMicroScriptureBtn" class="btn btn-sm" onclick="insertCurrentScripture()" title="Insert scripture into notes">+ Scripture</button>
                 <button type="button" class="btn btn-sm" onclick="copyNotesForWhatsApp()" title="Copy formatted Quiet Time notes ready to share on WhatsApp or chat">💬 Share QT</button>
                 <button type="button" class="btn btn-sm studio-size-btn" data-notes-size-btn onclick="cycleNotesBoxSize()" title="Increase notes box size (Standard → Wide → Full Width)" aria-label="Increase notes box size" aria-pressed="false">⤢ Expand</button>
                 <button type="button" class="btn btn-sm" onclick="resetMicroStudy()" title="Reset Microscopic notes and all 13 questions to default">↺ Reset All</button>
@@ -2895,7 +2969,7 @@
             <div class="studio-header">
               <div class="studio-title"><span>🏷️ Topical Notes</span></div>
               <div class="studio-actions">
-                <button type="button" class="btn btn-sm" onclick="insertCurrentScriptureToTopical()" title="Insert scripture into topical notes">+ Scripture</button>
+                <button type="button" id="insertTopicalScriptureBtn" class="btn btn-sm" onclick="insertCurrentScriptureToTopical()" title="Insert scripture into topical notes">+ Scripture</button>
                 <button type="button" class="btn btn-sm" onclick="copyNotesForWhatsApp()" title="Copy formatted Quiet Time notes ready to share on WhatsApp or chat">💬 Share QT</button>
                 <button type="button" class="btn btn-sm studio-size-btn" data-notes-size-btn onclick="cycleNotesBoxSize()" title="Increase notes box size (Standard → Wide → Full Width)" aria-label="Increase notes box size" aria-pressed="false">⤢ Expand</button>
                 <button type="button" class="btn btn-sm" onclick="resetTopicalStudy()" title="Reset Topical notes and all 6 aspects to default">↺ Reset All</button>
@@ -3611,6 +3685,8 @@
       verses: []
     };
     let activeTargetVerse = "";
+    let selectedVerseRefs = new Set();
+    let lastClickedVerseRef = "";
     let activeWord = "";
     let lookupDebounce = null;
     let currentActiveTabId = "microTab";
@@ -3854,6 +3930,8 @@
         });
       };
 
+      pruneSelectedVerses();
+
       if (hasPassage) {
         const createVerseBadge = (v) => {
           const vRef = getVerseRef(v.verse, v);
@@ -3863,7 +3941,8 @@
           badge.textContent = 'v.' + v.verse;
           badge.dataset.verseNum = String(v.verse);
           badge.dataset.verseRef = vRef;
-          badge.onclick = () => onVerseNumberBadgeClick(v, badge);
+          badge.setAttribute('aria-pressed', 'false');
+          badge.onclick = (e) => onVerseNumberBadgeClick(v, badge, e);
           return badge;
         };
 
@@ -3871,7 +3950,8 @@
         if (currentScripture.verses && currentScripture.verses.length > 1) {
           currentScripture.verses.forEach(v => {
             const p = document.createElement('p');
-            p.style.marginBottom = '0.5rem';
+            p.className = 'verse-line';
+            p.dataset.verseRef = getVerseRef(v.verse, v);
             p.appendChild(createVerseBadge(v));
             appendTokenizedVerse(p, v.text.trim());
             container.appendChild(p);
@@ -3917,10 +3997,195 @@
       return ref ? (ref + ' (v.' + vNum + ')') : ('v.' + vNum);
     }
 
-    function onVerseNumberBadgeClick(v, badge) {
+    function pruneSelectedVerses() {
+      if (!currentScripture || !Array.isArray(currentScripture.verses) || currentScripture.verses.length <= 1) {
+        selectedVerseRefs.clear();
+        lastClickedVerseRef = "";
+        return;
+      }
+      const validRefs = new Set(currentScripture.verses.map(v => getVerseRef(v.verse, v)));
+      for (const ref of Array.from(selectedVerseRefs)) {
+        if (!validRefs.has(ref)) selectedVerseRefs.delete(ref);
+      }
+      if (lastClickedVerseRef && !validRefs.has(lastClickedVerseRef)) {
+        lastClickedVerseRef = "";
+      }
+    }
+
+    function getSelectedVerses() {
+      if (!currentScripture || !Array.isArray(currentScripture.verses) || currentScripture.verses.length <= 1 || selectedVerseRefs.size === 0) {
+        return [];
+      }
+      return currentScripture.verses.filter(v => selectedVerseRefs.has(getVerseRef(v.verse, v)));
+    }
+
+    function formatSelectedVersesRef(selectedList) {
+      const list = Array.isArray(selectedList) ? selectedList : getSelectedVerses();
+      if (!list.length) return '';
+      if (list.length === 1) return getVerseRef(list[0].verse, list[0]);
+
+      const groups = [];
+      const groupMap = new Map();
+      list.forEach(v => {
+        const ref = getVerseRef(v.verse, v);
+        const match = ref.match(/^(.+?):(\d+)$/);
+        if (match) {
+          const prefix = match[1];
+          const num = parseInt(match[2], 10);
+          if (!groupMap.has(prefix)) {
+            const g = { prefix, nums: [] };
+            groupMap.set(prefix, g);
+            groups.push(g);
+          }
+          groupMap.get(prefix).nums.push(num);
+        } else {
+          groups.push({ raw: ref });
+        }
+      });
+
+      return groups.map(g => {
+        if (g.raw) return g.raw;
+        const uniqueNums = Array.from(new Set(g.nums)).sort((a, b) => a - b);
+        const ranges = [];
+        let start = uniqueNums[0];
+        let prev = uniqueNums[0];
+        for (let i = 1; i < uniqueNums.length; i++) {
+          if (uniqueNums[i] === prev + 1) {
+            prev = uniqueNums[i];
+          } else {
+            ranges.push(start === prev ? String(start) : (start + '-' + prev));
+            start = uniqueNums[i];
+            prev = uniqueNums[i];
+          }
+        }
+        ranges.push(start === prev ? String(start) : (start + '-' + prev));
+        return g.prefix + ':' + ranges.join(', ');
+      }).join('; ');
+    }
+
+    function formatVersesForNotes(verses) {
+      const ver = (currentScripture && currentScripture.version)
+        ? ' (' + currentScripture.version.toUpperCase() + ')'
+        : '';
+      const lines = verses.map(v => {
+        const vRef = getVerseRef(v.verse, v);
+        const cleanText = String(v.text || '').trim().replace(/\s+/g, ' ');
+        return cleanText
+          ? ('**' + vRef + ver + '** — "' + cleanText + '"')
+          : ('**' + vRef + ver + '**');
+      });
+      return '\n' + lines.join('\n') + '\n';
+    }
+
+    function toggleVerseSelection(vRef, opts = {}) {
+      if (!vRef || !currentScripture || !Array.isArray(currentScripture.verses) || currentScripture.verses.length <= 1) {
+        if (vRef) setTargetVerse(vRef);
+        return;
+      }
+
+      const allRefs = currentScripture.verses.map(v => getVerseRef(v.verse, v));
+      const clickedIdx = allRefs.indexOf(vRef);
+      if (clickedIdx === -1) {
+        setTargetVerse(vRef);
+        return;
+      }
+
+      if (opts.shiftKey && lastClickedVerseRef && allRefs.indexOf(lastClickedVerseRef) !== -1) {
+        const prevIdx = allRefs.indexOf(lastClickedVerseRef);
+        const lo = Math.min(prevIdx, clickedIdx);
+        const hi = Math.max(prevIdx, clickedIdx);
+        for (let i = lo; i <= hi; i++) {
+          selectedVerseRefs.add(allRefs[i]);
+        }
+        activeTargetVerse = vRef;
+        lastClickedVerseRef = vRef;
+      } else if (selectedVerseRefs.has(vRef)) {
+        selectedVerseRefs.delete(vRef);
+        const remaining = getSelectedVerses();
+        if (remaining.length === 0) {
+          activeTargetVerse = (currentScripture && currentScripture.reference) || '';
+          lastClickedVerseRef = '';
+        } else if (activeTargetVerse === vRef) {
+          activeTargetVerse = getVerseRef(remaining[remaining.length - 1].verse, remaining[remaining.length - 1]);
+        }
+      } else {
+        selectedVerseRefs.add(vRef);
+        activeTargetVerse = vRef;
+        lastClickedVerseRef = vRef;
+      }
+
+      syncVerseDisplayForActiveTab();
+      updateTargetVerseOptions();
+      if (typeof syncMicroCatalystOnVerseChange === 'function') {
+        syncMicroCatalystOnVerseChange();
+      }
+      if (typeof syncTelescopicGuideUi === 'function') {
+        syncTelescopicGuideUi();
+      }
+    }
+
+    function clearSelectedVerses(silent = false) {
+      const hadSelection = selectedVerseRefs.size > 0;
+      selectedVerseRefs.clear();
+      lastClickedVerseRef = "";
+      activeTargetVerse = (currentScripture && currentScripture.reference) || "";
+      syncVerseDisplayForActiveTab();
+      updateTargetVerseOptions();
+      if (typeof syncMicroCatalystOnVerseChange === 'function') {
+        syncMicroCatalystOnVerseChange();
+      }
+      if (typeof syncTelescopicGuideUi === 'function') {
+        syncTelescopicGuideUi();
+      }
+      if (!silent && hadSelection) {
+        showToast("Selection cleared — whole passage active");
+      }
+    }
+
+    function onTargetVerseDropdownChange(ref) {
+      const baseRef = (currentScripture && currentScripture.reference) ? currentScripture.reference.trim() : '';
+      if (!ref || ref === baseRef) {
+        clearSelectedVerses(true);
+        if (baseRef) showToast("Questions targeted to: " + baseRef);
+        return;
+      }
+      const isPassageVerse = Boolean(
+        currentScripture && Array.isArray(currentScripture.verses) && currentScripture.verses.length > 1 &&
+        currentScripture.verses.some(v => getVerseRef(v.verse, v) === ref)
+      );
+      selectedVerseRefs.clear();
+      if (isPassageVerse) {
+        selectedVerseRefs.add(ref);
+        lastClickedVerseRef = ref;
+      } else {
+        lastClickedVerseRef = "";
+      }
+      setTargetVerse(ref);
+    }
+
+    function insertSelectedVersesToActiveNote() {
+      const selected = getSelectedVerses();
+      if (selected.length === 0) {
+        insertCurrentScripture();
+        return;
+      }
+      const quote = formatVersesForNotes(selected);
+      insertIntoActiveNote(quote);
+      updateTargetVerseOptions();
+      if (typeof renderQuickPassages === 'function') renderQuickPassages();
+      const summaryRef = formatSelectedVersesRef(selected);
+      const ctx = typeof getActiveNoteContext === 'function' ? getActiveNoteContext() : null;
+      showToast("Inserted " + summaryRef + " into " + (ctx ? ctx.name : "notes"));
+    }
+
+    function onVerseNumberBadgeClick(v, badge, e) {
       const vRef = getVerseRef(v.verse, v);
       if (currentActiveTabId === 'telescopicTab') {
         insertVerseToTeleNotes(vRef, v.text, badge);
+        return;
+      }
+      if (currentScripture && Array.isArray(currentScripture.verses) && currentScripture.verses.length > 1) {
+        toggleVerseSelection(vRef, { shiftKey: Boolean(e && e.shiftKey) });
         return;
       }
       setTargetVerse(vRef);
@@ -3940,15 +4205,23 @@
     }
 
     function syncVerseDisplayForActiveTab() {
+      pruneSelectedVerses();
       const isTele = currentActiveTabId === 'telescopicTab';
       const hasPassage = Boolean(currentScripture && currentScripture.reference && currentScripture.text && currentScripture.text.trim());
       const badges = document.querySelectorAll('#verseDisplay .verse-num-badge');
+      const verseLines = document.querySelectorAll('#verseDisplay .verse-line');
+      const hasMultiVerse = Boolean(currentScripture && Array.isArray(currentScripture.verses) && currentScripture.verses.length > 1);
+      const selected = isTele ? [] : getSelectedVerses();
+      const summaryRef = selected.length > 0 ? formatSelectedVersesRef(selected) : '';
+
       const hintEl = document.getElementById('scriptureHint');
       if (hintEl) {
         if (!hasPassage) {
           hintEl.textContent = "Click Select Verse to load a passage or paste your own";
         } else if (isTele && badges.length > 0) {
           hintEl.textContent = "Click a word to define · Click a verse number to insert into Telescopic Notes";
+        } else if (!isTele && hasMultiVerse) {
+          hintEl.textContent = "Click a word to define · Click verse numbers (v.1, v.2…) to select verses to insert";
         } else {
           hintEl.textContent = "Click any word to meditate & look up definition";
         }
@@ -3961,11 +4234,88 @@
           badge.title = 'Click to insert ' + (vRef || ('verse ' + vNum)) + ' into Telescopic Notes';
           const alreadyInNotes = Boolean(vRef && (teleNotesVal.includes('**' + vRef + ' ') || teleNotesVal.includes('**' + vRef + '**')));
           badge.classList.toggle('active', alreadyInNotes);
+          badge.setAttribute('aria-pressed', alreadyInNotes ? 'true' : 'false');
+        } else if (hasMultiVerse) {
+          const isSelected = Boolean(vRef && selectedVerseRefs.has(vRef));
+          badge.title = (isSelected ? 'Click to deselect ' : 'Click to select ') + (vRef || ('verse ' + vNum)) + ' (Shift+click for range)';
+          badge.classList.toggle('active', isSelected);
+          badge.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
         } else {
           badge.title = 'Click to focus reflection questions on verse ' + vNum;
-          badge.classList.toggle('active', Boolean(vRef && vRef === activeTargetVerse));
+          const isFocused = Boolean(vRef && vRef === activeTargetVerse);
+          badge.classList.toggle('active', isFocused);
+          badge.setAttribute('aria-pressed', isFocused ? 'true' : 'false');
         }
       });
+
+      verseLines.forEach(line => {
+        const vRef = line.dataset.verseRef || '';
+        line.classList.toggle('is-selected-verse', Boolean(!isTele && vRef && selectedVerseRefs.has(vRef)));
+      });
+
+      // Selection bar inside sticky verse box
+      const selBar = document.getElementById('verseSelectionBar');
+      const selSummary = document.getElementById('verseSelectionSummary');
+      const selCount = document.getElementById('verseSelectionCount');
+      const selInsertBtn = document.getElementById('verseSelectionInsertBtn');
+      if (selBar) {
+        const showBar = !isTele && selected.length > 0;
+        selBar.classList.toggle('is-visible', showBar);
+        if (showBar) {
+          if (selSummary) selSummary.textContent = summaryRef;
+          if (selCount) selCount.textContent = '(' + selected.length + (selected.length === 1 ? ' verse)' : ' verses)');
+          if (selInsertBtn) {
+            selInsertBtn.textContent = selected.length === 1
+              ? '+ Insert Selected Verse'
+              : '+ Insert Selected (' + selected.length + ')';
+          }
+        }
+      }
+
+      // Sync scripture insert & outline buttons with current selection
+      const headerInsertBtn = document.getElementById('insertScriptureHeaderBtn');
+      if (headerInsertBtn) {
+        if (!isTele && selected.length > 0) {
+          headerInsertBtn.textContent = '+ Insert Selected (' + selected.length + ')';
+          headerInsertBtn.title = 'Insert selected verse(s) (' + summaryRef + ') into active note';
+        } else {
+          headerInsertBtn.textContent = '+ Insert to Notes';
+          headerInsertBtn.title = 'Insert passage into active note';
+        }
+      }
+
+      const microInsertBtn = document.getElementById('insertMicroScriptureBtn');
+      if (microInsertBtn) {
+        if (selected.length > 0) {
+          microInsertBtn.textContent = '+ Selected (' + selected.length + ')';
+          microInsertBtn.title = 'Insert selected verse(s) (' + summaryRef + ') into notes';
+        } else {
+          microInsertBtn.textContent = '+ Scripture';
+          microInsertBtn.title = 'Insert scripture into notes';
+        }
+      }
+
+      const topicalInsertBtn = document.getElementById('insertTopicalScriptureBtn');
+      if (topicalInsertBtn) {
+        if (selected.length > 0) {
+          topicalInsertBtn.textContent = '+ Selected (' + selected.length + ')';
+          topicalInsertBtn.title = 'Insert selected verse(s) (' + summaryRef + ') into topical notes';
+        } else {
+          topicalInsertBtn.textContent = '+ Scripture';
+          topicalInsertBtn.title = 'Insert scripture into topical notes';
+        }
+      }
+
+      const outlineBtn = document.getElementById('outlineAllVersesBtn');
+      if (outlineBtn) {
+        if (selected.length > 0) {
+          outlineBtn.textContent = '+ Outline Selected (' + selected.length + ')';
+          outlineBtn.title = 'Insert each selected verse as its own section in notes';
+        } else {
+          outlineBtn.textContent = '+ Outline All Verses';
+          outlineBtn.title = 'Insert each verse as its own section in notes';
+        }
+      }
     }
 
     function setTargetVerse(ref) {
@@ -4017,7 +4367,16 @@
       if (chips) chips.style.display = hasMultipleTargets ? 'flex' : 'none';
       if (outlineBtn) outlineBtn.style.display = (currentScripture.verses && currentScripture.verses.length > 1) ? 'inline-flex' : 'none';
 
+      const passageVerseRefSet = new Set(
+        (currentScripture && Array.isArray(currentScripture.verses) && currentScripture.verses.length > 1)
+          ? currentScripture.verses.map(v => getVerseRef(v.verse, v))
+          : []
+      );
+      const hasMultiSelection = selectedVerseRefs.size > 0;
+
       options.forEach(opt => {
+        const isWholePassageOpt = Boolean(opt === currentScripture.reference && currentScripture.verses?.length > 1);
+        const isPassageVerse = passageVerseRefSet.has(opt);
         const optEl = document.createElement('option');
         optEl.value = opt;
         optEl.textContent = opt;
@@ -4025,11 +4384,28 @@
         sel.appendChild(optEl);
 
         if (hasMultipleTargets) {
+          const isChipActive = isPassageVerse
+            ? (selectedVerseRefs.has(opt) || (!hasMultiSelection && opt === activeTargetVerse))
+            : (!hasMultiSelection && opt === activeTargetVerse);
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'verse-chip' + (opt === activeTargetVerse ? ' active' : '');
-          chip.textContent = opt === currentScripture.reference && currentScripture.verses?.length > 1 ? 'Whole Passage' : opt;
-          chip.onclick = () => setTargetVerse(opt);
+          chip.className = 'verse-chip' + (isChipActive ? ' active' : '');
+          chip.textContent = isWholePassageOpt ? 'Whole Passage' : opt;
+          chip.setAttribute('aria-pressed', isChipActive ? 'true' : 'false');
+          chip.title = isWholePassageOpt
+            ? 'Clear verse selection and target the whole passage'
+            : (isPassageVerse ? 'Click to select/deselect ' + opt + ' (Shift+click for range)' : 'Focus reflection questions on ' + opt);
+          chip.onclick = (e) => {
+            if (isWholePassageOpt) {
+              clearSelectedVerses(false);
+            } else if (isPassageVerse) {
+              toggleVerseSelection(opt, { shiftKey: Boolean(e && e.shiftKey) });
+            } else {
+              selectedVerseRefs.clear();
+              lastClickedVerseRef = "";
+              setTargetVerse(opt);
+            }
+          };
           chips.appendChild(chip);
         }
       });
@@ -4041,15 +4417,23 @@
         return;
       }
 
-      let text = "\n\n## Passage Study: " + currentScripture.reference + "\n";
-      currentScripture.verses.forEach(v => {
+      const selected = getSelectedVerses();
+      const targetVerses = selected.length > 0 ? selected : currentScripture.verses;
+      const headingRef = selected.length > 0 ? formatSelectedVersesRef(selected) : currentScripture.reference;
+
+      let text = "\n\n## Passage Study: " + headingRef + "\n";
+      targetVerses.forEach(v => {
         const vRef = getVerseRef(v.verse, v);
         text += "\n### 📖 " + vRef + "\n\"" + v.text.trim().replace(/\s+/g, ' ') + "\"\n\n";
       });
 
       appendJournal(text);
       updateTargetVerseOptions();
-      showToast("Inserted all " + currentScripture.verses.length + " verses into notes outline");
+      showToast(
+        selected.length > 0
+          ? ("Inserted " + targetVerses.length + " selected verse" + (targetVerses.length === 1 ? "" : "s") + " into notes outline")
+          : ("Inserted all " + targetVerses.length + " verses into notes outline")
+      );
     }
 
     function selectWord(word, el) {
@@ -5068,13 +5452,21 @@
     // INSERT ALL 13 QUESTIONS & ANSWERS
     // ==========================================
     function insertAllQuestionsToJournal(includeQuestions = true) {
-      const target = activeTargetVerse || currentScripture.reference || 'Scripture';
+      const selected = getSelectedVerses();
+      const activePassage = typeof getActiveMicroStudyPassage === 'function' ? getActiveMicroStudyPassage() : null;
+      const target = selected.length > 0
+        ? formatSelectedVersesRef(selected)
+        : (activeTargetVerse || currentScripture.reference || 'Scripture');
       let outline = "";
       let answered = 0;
 
       if (includeQuestions) {
         outline += "\n\n## 🔬 13 Analytical Questions — " + target + "\n";
-        if (currentScripture && currentScripture.text) {
+        if (selected.length > 0) {
+          outline += formatVersesForNotes(selected) + "\n";
+        } else if (activePassage && activePassage.text) {
+          outline += "\"" + activePassage.text.trim() + "\"\n\n";
+        } else if (currentScripture && currentScripture.text) {
           outline += "\"" + currentScripture.text.trim() + "\"\n\n";
         }
         QUESTIONS.forEach((q, idx) => {
@@ -6880,6 +7272,8 @@
         verses: []
       };
       activeTargetVerse = "";
+      selectedVerseRefs.clear();
+      lastClickedVerseRef = "";
       const vInput = document.getElementById('verseInput');
       if (vInput) vInput.value = '';
       const verSelect = document.getElementById('bibleVersion');
@@ -7005,6 +7399,19 @@ function openRestoreModal() {
       if (!currentScripture || !currentScripture.reference || !currentScripture.text) {
         showToast("No scripture loaded to insert");
         return;
+      }
+      if (currentActiveTabId !== 'telescopicTab') {
+        const selected = getSelectedVerses();
+        if (selected.length > 0) {
+          const quote = formatVersesForNotes(selected);
+          appendJournal(quote);
+          updateTargetVerseOptions();
+          if (typeof renderQuickPassages === 'function') renderQuickPassages();
+          const summaryRef = formatSelectedVersesRef(selected);
+          const ctx = typeof getActiveNoteContext === 'function' ? getActiveNoteContext() : null;
+          showToast("Inserted " + summaryRef + " into " + (ctx ? ctx.name : "notes"));
+          return;
+        }
       }
       const quote = "\n**" + currentScripture.reference + " (" + currentScripture.version.toUpperCase() + ")** — \"" + currentScripture.text.trim() + "\"\n";
       appendJournal(quote);
@@ -8926,6 +9333,14 @@ function closeModal() {
         showToast("No scripture loaded to insert");
         return;
       }
+      const selected = getSelectedVerses();
+      if (selected.length > 0) {
+        const quote = formatVersesForNotes(selected);
+        appendTopicalJournal(quote);
+        if (typeof renderQuickPassages === 'function') renderQuickPassages();
+        showToast("Inserted " + formatSelectedVersesRef(selected) + " into Topical Notes");
+        return;
+      }
       const quote = "\n**" + currentScripture.reference + (currentScripture.version ? " (" + currentScripture.version.toUpperCase() + ")" : "") + "** — \"" + currentScripture.text.trim() + "\"\n";
       appendTopicalJournal(quote);
       showToast("Scripture added to Topical Notes");
@@ -9521,6 +9936,15 @@ function closeModal() {
       const baseRef = (currentScripture && currentScripture.reference) || '';
       const baseVer = ((currentScripture && currentScripture.version) || 'KJV').toUpperCase();
       const baseText = (currentScripture && currentScripture.text) || '';
+      const selected = typeof getSelectedVerses === 'function' ? getSelectedVerses() : [];
+      if (selected.length > 0) {
+        return {
+          reference: formatSelectedVersesRef(selected),
+          version: baseVer,
+          text: selected.map(v => String(v.text || '').trim().replace(/\s+/g, ' ')).join(' '),
+          needsFetch: false
+        };
+      }
       if (activeTargetVerse && activeTargetVerse !== baseRef) {
         if (currentScripture && Array.isArray(currentScripture.verses) && currentScripture.verses.length > 0) {
           const matched = currentScripture.verses.find(v => getVerseRef(v.verse, v) === activeTargetVerse);
