@@ -820,6 +820,40 @@
       justify-content: center;
       font-size: 0.82rem;
     }
+    .archive-editing-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.42rem 0;
+      margin-bottom: 0.45rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .archive-editing-bar.is-visible {
+      display: flex;
+    }
+    .archive-editing-info {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+    .archive-editing-title {
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .archive-editing-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
     .topical-controls {
       display: flex;
       flex-direction: column;
@@ -1026,12 +1060,32 @@
     .archive-row {
       background: var(--surface-elevated);
       padding: 0.75rem 1rem;
+      border: 1px solid transparent;
       border-radius: var(--radius);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
       flex-wrap: wrap;
+    }
+    .archive-row.is-editing {
+      border-color: var(--border-accent);
+    }
+    .archive-editing-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.12rem 0.48rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-accent);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold);
+      line-height: 1.3;
+      white-space: nowrap;
     }
     .archive-meta-head {
       display: flex;
@@ -2867,6 +2921,17 @@
               </div>
             </div>
 
+            <div id="microArchiveEditingBar" class="archive-editing-bar" aria-live="polite">
+              <div class="archive-editing-info">
+                <span class="meta-label">Editing Archive:</span>
+                <span id="microArchiveEditingRef" class="archive-editing-title"></span>
+                <span id="microArchiveEditingDate"></span>
+              </div>
+              <div class="archive-editing-actions">
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="saveToArchive(true)" title="Save a separate new copy in the archive instead of updating">+ Save as New</button>
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="detachActiveArchive('micro')" title="Stop editing this archived entry without clearing your notes">Detach</button>
+              </div>
+            </div>
             <div class="note-format-bar" data-format-bar></div>
             <div id="journalEditor" class="unified-editor" contenteditable="true" spellcheck="true" lang="en" placeholder="Record your revelation, reflections, and prayers here..."></div>
             <div id="journalArrange" class="note-arrange-surface" style="display:none;" aria-label="Arrange Microscopic Notes blocks"></div>
@@ -2874,7 +2939,7 @@
 
             <div class="studio-footer">
               <button type="button" class="btn btn-gold-outline studio-save-btn" id="bottomSaveBtn" data-default-label="💾 Save Reflection" onclick="manualSaveCloud()">💾 Save Reflection</button>
-              <button type="button" class="btn studio-archive-btn" onclick="saveToArchive()">+ Add to Archive</button>
+              <button type="button" id="microArchiveBtn" class="btn studio-archive-btn" data-default-label="+ Add to Archive" onclick="saveToArchive()">+ Add to Archive</button>
             </div>
             <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
               <span class="studio-resize-grip" aria-hidden="true"></span>
@@ -2976,6 +3041,17 @@
               </div>
             </div>
 
+            <div id="topicalArchiveEditingBar" class="archive-editing-bar" aria-live="polite">
+              <div class="archive-editing-info">
+                <span class="meta-label">Editing Archive:</span>
+                <span id="topicalArchiveEditingRef" class="archive-editing-title"></span>
+                <span id="topicalArchiveEditingDate"></span>
+              </div>
+              <div class="archive-editing-actions">
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="saveTopicalToArchive(true)" title="Save a separate new copy in the archive instead of updating">+ Save as New</button>
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="detachActiveArchive('topical')" title="Stop editing this archived entry without clearing your notes">Detach</button>
+              </div>
+            </div>
             <div class="note-format-bar" data-format-bar></div>
             <div id="topicalJournalEditor" class="unified-editor" contenteditable="true" spellcheck="true" lang="en" placeholder="Record your topical study insights, observations, and scriptural cross-references here..."></div>
             <div id="topicalJournalArrange" class="note-arrange-surface" style="display:none;" aria-label="Arrange Topical Notes blocks"></div>
@@ -2983,7 +3059,7 @@
 
             <div class="studio-footer">
               <button type="button" class="btn btn-gold-outline studio-save-btn" id="topicalBottomSaveBtn" data-default-label="💾 Save Topical Note" onclick="manualSaveCloud()">💾 Save Topical Note</button>
-              <button type="button" class="btn studio-archive-btn" onclick="saveTopicalToArchive()">+ Archive Note</button>
+              <button type="button" id="topicalArchiveBtn" class="btn studio-archive-btn" data-default-label="+ Archive Note" onclick="saveTopicalToArchive()">+ Archive Note</button>
             </div>
             <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
               <span class="studio-resize-grip" aria-hidden="true"></span>
@@ -3045,6 +3121,17 @@
               </div>
             </div>
 
+            <div id="teleArchiveEditingBar" class="archive-editing-bar" aria-live="polite">
+              <div class="archive-editing-info">
+                <span class="meta-label">Editing Archive:</span>
+                <span id="teleArchiveEditingRef" class="archive-editing-title"></span>
+                <span id="teleArchiveEditingDate"></span>
+              </div>
+              <div class="archive-editing-actions">
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="saveTeleToArchive(true)" title="Save a separate new copy in the archive instead of updating">+ Save as New</button>
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="detachActiveArchive('tele')" title="Stop editing this archived entry without clearing your notes">Detach</button>
+              </div>
+            </div>
             <div class="note-format-bar" data-format-bar></div>
             <div id="teleJournalEditor" class="unified-editor" contenteditable="true" spellcheck="true" lang="en" placeholder="Record your whole-book telescopic study, structural outline, recurring motifs, and overarching themes here..."></div>
             <div id="teleJournalArrange" class="note-arrange-surface" style="display:none;" aria-label="Arrange Telescopic Notes blocks"></div>
@@ -3052,7 +3139,7 @@
 
             <div class="studio-footer">
               <button type="button" class="btn btn-gold-outline studio-save-btn" id="teleBottomSaveBtn" data-default-label="💾 Save Telescopic Note" onclick="manualSaveCloud()">💾 Save Telescopic Note</button>
-              <button type="button" class="btn studio-archive-btn" onclick="saveTeleToArchive()">+ Archive Note</button>
+              <button type="button" id="teleArchiveBtn" class="btn studio-archive-btn" data-default-label="+ Archive Note" onclick="saveTeleToArchive()">+ Archive Note</button>
             </div>
             <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
               <span class="studio-resize-grip" aria-hidden="true"></span>
@@ -3478,6 +3565,7 @@
         content: raw.content
       };
       if (studyType) entry.studyType = studyType;
+      if (typeof raw.updatedAt === 'string' && raw.updatedAt) entry.updatedAt = raw.updatedAt;
       return entry;
     }
 
@@ -3877,8 +3965,10 @@
       renderTopical();
       loadSavedJournal();
       initSavedTab();
+      loadActiveArchiveState();
       renderQuickPassages();
       renderArchive();
+      syncActiveArchiveUi();
       if (typeof syncTelescopicGuideUi === 'function') syncTelescopicGuideUi();
       hydrateExternalConfigs();
       window.addEventListener('beforeprint', () => populatePrintSheet());
@@ -6462,6 +6552,120 @@
     const TOPICAL_DRAFT_KEY = 'qt_topical_draft_v2';
     const TELE_DRAFT_KEY = 'qt_telescopic_draft_v2';
     const ARCHIVE_KEY = 'qt_user_archive_v2';
+    const ACTIVE_ARCHIVE_KEY = 'qt_active_archive_by_type_v1';
+    let activeArchiveByType = { micro: null, topical: null, tele: null };
+
+    function loadActiveArchiveState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACTIVE_ARCHIVE_KEY) || '{}');
+        activeArchiveByType = {
+          micro: raw && raw.micro ? Number(raw.micro) : null,
+          topical: raw && raw.topical ? Number(raw.topical) : null,
+          tele: raw && raw.tele ? Number(raw.tele) : null
+        };
+      } catch (e) {
+        activeArchiveByType = { micro: null, topical: null, tele: null };
+      }
+    }
+
+    function persistActiveArchiveState() {
+      try {
+        localStorage.setItem(ACTIVE_ARCHIVE_KEY, JSON.stringify(activeArchiveByType));
+      } catch (e) {}
+    }
+
+    function getActiveArchiveEntry(type) {
+      const targetId = activeArchiveByType && activeArchiveByType[type];
+      if (!targetId) return null;
+      try {
+        const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+        return archive.find(i => i && Number(i.id) === Number(targetId)) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setActiveArchiveForType(type, id) {
+      if (!['micro', 'topical', 'tele'].includes(type)) return;
+      activeArchiveByType[type] = id ? Number(id) : null;
+      persistActiveArchiveState();
+      syncActiveArchiveUi();
+      renderArchive();
+    }
+
+    function detachActiveArchive(type, silent = false) {
+      if (!['micro', 'topical', 'tele'].includes(type)) return;
+      const hadActive = Boolean(activeArchiveByType[type]);
+      activeArchiveByType[type] = null;
+      persistActiveArchiveState();
+      syncActiveArchiveUi();
+      renderArchive();
+      if (!silent && hadActive) {
+        showToast("Detached from archive entry — next save will create a new archive note");
+      }
+    }
+
+    function syncActiveArchiveUi() {
+      const config = {
+        micro: {
+          barId: 'microArchiveEditingBar',
+          refId: 'microArchiveEditingRef',
+          dateId: 'microArchiveEditingDate',
+          btnId: 'microArchiveBtn',
+          defaultLabel: '+ Add to Archive'
+        },
+        topical: {
+          barId: 'topicalArchiveEditingBar',
+          refId: 'topicalArchiveEditingRef',
+          dateId: 'topicalArchiveEditingDate',
+          btnId: 'topicalArchiveBtn',
+          defaultLabel: '+ Archive Note'
+        },
+        tele: {
+          barId: 'teleArchiveEditingBar',
+          refId: 'teleArchiveEditingRef',
+          dateId: 'teleArchiveEditingDate',
+          btnId: 'teleArchiveBtn',
+          defaultLabel: '+ Archive Note'
+        }
+      };
+
+      let prunedAny = false;
+      Object.keys(config).forEach(type => {
+        const cfg = config[type];
+        const entry = getActiveArchiveEntry(type);
+        if (activeArchiveByType[type] && !entry) {
+          activeArchiveByType[type] = null;
+          prunedAny = true;
+        }
+        const bar = document.getElementById(cfg.barId);
+        const refEl = document.getElementById(cfg.refId);
+        const dateEl = document.getElementById(cfg.dateId);
+        const btn = document.getElementById(cfg.btnId);
+
+        if (entry) {
+          const meta = getArchiveEntryMeta(entry);
+          const shortDate = new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+          if (bar) bar.classList.add('is-visible');
+          if (refEl) refEl.textContent = meta.displayRef;
+          if (dateEl) dateEl.textContent = '(' + shortDate + ')';
+          if (btn) {
+            btn.textContent = '✓ Update Archive';
+            btn.classList.add('btn-primary');
+            btn.title = 'Update "' + meta.displayRef + '" in your Quiet Time Archive';
+          }
+        } else {
+          if (bar) bar.classList.remove('is-visible');
+          if (btn) {
+            btn.textContent = btn.dataset.defaultLabel || cfg.defaultLabel;
+            btn.classList.remove('btn-primary');
+            btn.title = 'Save this note to your Quiet Time Archive';
+          }
+        }
+      });
+
+      if (prunedAny) persistActiveArchiveState();
+    }
     const SNAPSHOT_KEY = 'qt_user_snapshots_v2';
 
     let cloudSyncId = localStorage.getItem(SYNC_KEY_STORAGE) || '';
@@ -6501,8 +6705,16 @@
 
     function mergeArchives(localList, remoteList) {
       const map = new Map();
-      (remoteList || []).forEach(item => { if (item && item.id) map.set(item.id, item); });
-      (localList || []).forEach(item => { if (item && item.id && !map.has(item.id)) map.set(item.id, item); });
+      const getTs = (item) => new Date((item && (item.updatedAt || item.date)) || 0).getTime();
+      (remoteList || []).forEach(item => { if (item && item.id) map.set(Number(item.id), item); });
+      (localList || []).forEach(item => {
+        if (!item || !item.id) return;
+        const key = Number(item.id);
+        const existing = map.get(key);
+        if (!existing || getTs(item) > getTs(existing)) {
+          map.set(key, item);
+        }
+      });
       return Array.from(map.values()).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
     }
 
@@ -6646,6 +6858,7 @@
           : sanitizedRemote;
         localStorage.setItem(ARCHIVE_KEY, JSON.stringify(nextArchive));
         renderArchive();
+        syncActiveArchiveUi();
       }
 
       if (data.scripture) {
@@ -7310,6 +7523,7 @@ function resetMicroStudy() {
         if (wordBox) { wordBox.style.display = 'none'; wordBox.innerHTML = ''; }
 
         resetSelectedPassageToDefault();
+        detachActiveArchive('micro', true);
         displayActiveQuestion(0);
         renderQuestions();
         if (typeof updateTargetVerseOptions === 'function') updateTargetVerseOptions();
@@ -7426,6 +7640,9 @@ function openRestoreModal() {
         const content = document.getElementById('modalContent');
         const tabsBar = document.getElementById('fullSheetTabsBar');
         const d = new Date(found.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const updatedLabel = found.updatedAt
+          ? ' · Updated ' + new Date(found.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '';
         const meta = getArchiveEntryMeta(found);
         const safeRef = meta.displayRef;
         const renderedHtml = parseMarkdown(found.content || '');
@@ -7433,13 +7650,13 @@ function openRestoreModal() {
         activeArchivePreview = {
           id: found.id,
           ref: safeRef,
-          recordedLabel: 'Recorded ' + d,
+          recordedLabel: 'Recorded ' + d + updatedLabel,
           content: found.content || '',
           html: renderedHtml
         };
         if (tabsBar) tabsBar.style.display = 'none';
 
-        let headerHtml = '<div style="margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border);"><div class="archive-meta-head"><span class="archive-tag is-' + meta.type + '"><span aria-hidden="true">' + meta.tagIcon + '</span> ' + meta.tagLabel + '</span><span style="font-family:var(--font-head); font-size:1.2rem; color:var(--gold); font-weight:700;">' + escapeCatalystHtml(safeRef) + '</span></div><div style="font-size:0.75rem; color:var(--text-muted);">Recorded ' + escapeCatalystHtml(d) + '</div></div>';
+        let headerHtml = '<div style="margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;"><div><div class="archive-meta-head"><span class="archive-tag is-' + meta.type + '"><span aria-hidden="true">' + meta.tagIcon + '</span> ' + meta.tagLabel + '</span><span style="font-family:var(--font-head); font-size:1.2rem; color:var(--gold); font-weight:700;">' + escapeCatalystHtml(safeRef) + '</span></div><div style="font-size:0.75rem; color:var(--text-muted);">Recorded ' + escapeCatalystHtml(d + updatedLabel) + '</div></div><button type="button" class="btn btn-sm" onclick="closeModal(); loadArchiveItem(' + Number(found.id) + ');">Open &amp; Edit</button></div>';
 
         content.innerHTML = headerHtml + '<div class="presentation-sheet-body">' + renderedHtml + '</div>';
         modal.classList.add('open');
@@ -8059,21 +8276,47 @@ function closeModal() {
       }
     }
 
-    function saveToArchive() {
-      const val = document.getElementById('journalText').value.trim();
+    function saveToArchive(forceNew = false) {
+      const val = readDraftForSync('journalEditor', 'journalText', DRAFT_KEY).trim();
       if (!val) return;
       const firstRef = getFirstScriptureRefFromNote(val);
       const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
-      archive.unshift({
+      const activeId = !forceNew ? activeArchiveByType.micro : null;
+      const existingIdx = activeId ? archive.findIndex(i => i && Number(i.id) === Number(activeId)) : -1;
+
+      if (existingIdx !== -1) {
+        const existing = archive[existingIdx];
+        archive[existingIdx] = {
+          ...existing,
+          studyType: 'micro',
+          ref: firstRef || existing.ref || currentScripture.reference || 'Quiet Time Study',
+          content: val,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+        renderArchive();
+        syncActiveArchiveUi();
+        showToast("Updated archived note: " + getArchiveEntryMeta(archive[existingIdx]).displayRef);
+        pushToCloud();
+        return;
+      }
+
+      const newEntry = {
         id: Date.now(),
         date: new Date().toISOString(),
         studyType: 'micro',
         ref: firstRef || currentScripture.reference || 'Quiet Time Study',
         content: val
-      });
+      };
+      archive.unshift(newEntry);
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      if (forceNew) {
+        activeArchiveByType.micro = newEntry.id;
+        persistActiveArchiveState();
+      }
       renderArchive();
-      showToast("Saved to archive");
+      syncActiveArchiveUi();
+      showToast(forceNew ? "Saved as a new archived note" : "Saved to archive");
       pushToCloud();
     }
 
@@ -8106,19 +8349,24 @@ function closeModal() {
       }
       archive.forEach(item => {
         const d = new Date(item.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+        const dUpdated = item.updatedAt
+          ? ' · Updated ' + new Date(item.updatedAt).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+          : '';
         const meta = getArchiveEntryMeta(item);
+        const isEditingThis = Boolean(activeArchiveByType && Number(activeArchiveByType[meta.type]) === Number(item.id));
         const row = document.createElement('div');
-        row.className = 'archive-row';
+        row.className = 'archive-row' + (isEditingThis ? ' is-editing' : '');
         row.innerHTML = `
           <div>
             <div class="archive-meta-head">
               <span class="archive-tag is-${meta.type}"><span aria-hidden="true">${meta.tagIcon}</span> ${meta.tagLabel}</span>
               <span class="archive-ref">${escapeCatalystHtml(meta.displayRef)}</span>
+              ${isEditingThis ? '<span class="archive-editing-pill">Editing</span>' : ''}
             </div>
-            <div class="archive-date">${escapeCatalystHtml(d)}</div>
+            <div class="archive-date">${escapeCatalystHtml(d + dUpdated)}</div>
           </div>
           <div class="archive-actions">
-            <button type="button" class="btn btn-sm" onclick="loadArchiveItem(${item.id})">Open</button>
+            <button type="button" class="btn btn-sm" onclick="loadArchiveItem(${item.id})" title="Open this archived note in the editor to view and update it">${isEditingThis ? 'Resume Editing' : 'Open &amp; Edit'}</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="previewArchiveItem(${item.id})" title="View formatted presentation">Rendered View</button>
             <button type="button" class="btn btn-sm btn-danger-text" onclick="deleteArchiveItem(${item.id})">Delete</button>
           </div>
@@ -8129,26 +8377,32 @@ function closeModal() {
 
     function loadArchiveItem(id) {
       const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
-      const found = archive.find(i => i.id === id);
+      const found = archive.find(i => i && Number(i.id) === Number(id));
       if (!found) return;
 
       const meta = getArchiveEntryMeta(found);
+      if (typeof arrangeModeByType !== 'undefined' && arrangeModeByType[meta.type]) {
+        setArrangeMode(meta.type, false);
+      }
+
       if (meta.type === 'topical') {
         const area = document.getElementById('topicalJournalText');
         const editor = document.getElementById('topicalJournalEditor');
         if (area) area.value = found.content;
         if (editor) editor.innerHTML = parseMarkdown(found.content);
         localStorage.setItem(TOPICAL_DRAFT_KEY, found.content);
+        setActiveArchiveForType('topical', found.id);
         switchMainTab('topicalTab', document.getElementById('navTopical'));
-        showToast("Loaded archived Topical study");
+        showToast("Opened archived Topical note — click Update Archive when done");
       } else if (meta.type === 'tele') {
         const area = document.getElementById('teleJournalText');
         const editor = document.getElementById('teleJournalEditor');
         if (area) area.value = found.content;
         if (editor) editor.innerHTML = parseMarkdown(found.content);
         localStorage.setItem(TELE_DRAFT_KEY, found.content);
+        setActiveArchiveForType('tele', found.id);
         switchMainTab('telescopicTab', document.getElementById('navTele'));
-        showToast("Loaded archived Telescopic study");
+        showToast("Opened archived Telescopic note — click Update Archive when done");
       } else {
         const area = document.getElementById('journalText');
         const editor = document.getElementById('journalEditor');
@@ -8158,17 +8412,25 @@ function closeModal() {
         if (area) area.value = found.content;
         if (editor) editor.innerHTML = parseMarkdown(found.content);
         localStorage.setItem(DRAFT_KEY, found.content);
+        setActiveArchiveForType('micro', found.id);
+        if (typeof updateTargetVerseOptions === 'function') updateTargetVerseOptions();
         switchMainTab('microTab', document.getElementById('navMicro'));
-        showToast("Loaded archived entry (previous draft saved to snapshots)");
+        showToast("Opened archived note — click Update Archive when done");
       }
+      if (typeof renderQuickPassages === 'function') renderQuickPassages();
     }
 
     function deleteArchiveItem(id) {
       if (!confirm("Delete this saved entry from your Quiet Time Archive?")) return;
       let archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
-      archive = archive.filter(i => i.id !== id);
+      archive = archive.filter(i => i && Number(i.id) !== Number(id));
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      ['micro', 'topical', 'tele'].forEach(t => {
+        if (Number(activeArchiveByType[t]) === Number(id)) activeArchiveByType[t] = null;
+      });
+      persistActiveArchiveState();
       renderArchive();
+      syncActiveArchiveUi();
       pushToCloud();
       showToast("Archived reflection deleted");
     }
@@ -8176,7 +8438,10 @@ function closeModal() {
     function clearArchive() {
       if (confirm("Are you sure you want to clear all archived reflections?")) {
         localStorage.setItem(ARCHIVE_KEY, JSON.stringify([]));
+        activeArchiveByType = { micro: null, topical: null, tele: null };
+        persistActiveArchiveState();
         renderArchive();
+        syncActiveArchiveUi();
         pushToCloud();
         showToast("All archived reflections cleared");
       }
@@ -9374,6 +9639,7 @@ function closeModal() {
         const topBox = document.getElementById('topicalCatalystBox');
         if (topBox) { topBox.style.display = 'none'; topBox.innerHTML = ''; }
         resetSelectedPassageToDefault();
+        detachActiveArchive('topical', true);
         displayActiveTopical(0);
         initTopicalDropdown();
         if (typeof renderQuickPassages === 'function') renderQuickPassages();
@@ -9386,21 +9652,49 @@ function closeModal() {
       }
     }
 
-    function saveTopicalToArchive() {
-      const val = document.getElementById('topicalJournalText').value.trim();
+    function saveTopicalToArchive(forceNew = false) {
+      const val = readDraftForSync('topicalJournalEditor', 'topicalJournalText', TOPICAL_DRAFT_KEY).trim();
       if (!val) return;
-      const topic = document.getElementById('topicalTopic')?.value || 'Topical Study';
+      const topicHeadingMatch = val.match(/^#{1,2}\s*Topical Study:\s*(.+)$/im);
+      const topicFromNote = topicHeadingMatch && topicHeadingMatch[1] ? topicHeadingMatch[1].trim() : '';
+      const topicInputVal = (document.getElementById('topicalTopic')?.value || '').trim();
       const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
-      archive.unshift({
+      const activeId = !forceNew ? activeArchiveByType.topical : null;
+      const existingIdx = activeId ? archive.findIndex(i => i && Number(i.id) === Number(activeId)) : -1;
+
+      if (existingIdx !== -1) {
+        const existing = archive[existingIdx];
+        archive[existingIdx] = {
+          ...existing,
+          studyType: 'topical',
+          ref: topicFromNote ? ("🏷️ Topic: " + topicFromNote) : (existing.ref || ("🏷️ Topic: " + (topicInputVal || 'Topical Study'))),
+          content: val,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+        renderArchive();
+        syncActiveArchiveUi();
+        showToast("Updated archived Topical note: " + getArchiveEntryMeta(archive[existingIdx]).displayRef);
+        if (typeof pushToCloud === 'function') pushToCloud();
+        return;
+      }
+
+      const newEntry = {
         id: Date.now(),
         date: new Date().toISOString(),
         studyType: 'topical',
-        ref: "🏷️ Topic: " + topic,
+        ref: "🏷️ Topic: " + (topicInputVal || topicFromNote || 'Topical Study'),
         content: val
-      });
+      };
+      archive.unshift(newEntry);
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      if (forceNew) {
+        activeArchiveByType.topical = newEntry.id;
+        persistActiveArchiveState();
+      }
       renderArchive();
-      showToast("Topical note saved to archive");
+      syncActiveArchiveUi();
+      showToast(forceNew ? "Saved as a new archived Topical note" : "Topical note saved to archive");
       if (typeof pushToCloud === 'function') pushToCloud();
     }
 
@@ -9446,6 +9740,7 @@ function closeModal() {
         if (typeof catalystCache !== 'undefined') catalystCache.tele = {};
         if (typeof dismissCatalystBox === 'function') dismissCatalystBox('teleCatalystBox');
         resetSelectedPassageToDefault();
+        detachActiveArchive('tele', true);
         if (typeof syncTelescopicGuideUi === 'function') syncTelescopicGuideUi();
         if (typeof renderQuickPassages === 'function') renderQuickPassages();
         if (typeof arrangeModeByType !== 'undefined' && arrangeModeByType.tele) setArrangeMode('tele', false);
@@ -9456,21 +9751,49 @@ function closeModal() {
       }
     }
 
-    function saveTeleToArchive() {
-      const val = document.getElementById('teleJournalText').value.trim();
+    function saveTeleToArchive(forceNew = false) {
+      const val = readDraftForSync('teleJournalEditor', 'teleJournalText', TELE_DRAFT_KEY).trim();
       if (!val) return;
-      const book = document.getElementById('teleBook')?.value || 'Book Study';
+      const bookHeadingMatch = val.match(/^#{1,2}\s*Telescopic Study:\s*(.+)$/im);
+      const bookFromNote = bookHeadingMatch && bookHeadingMatch[1] ? bookHeadingMatch[1].trim() : '';
+      const bookInputVal = (document.getElementById('teleBook')?.value || '').trim();
       const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
-      archive.unshift({
+      const activeId = !forceNew ? activeArchiveByType.tele : null;
+      const existingIdx = activeId ? archive.findIndex(i => i && Number(i.id) === Number(activeId)) : -1;
+
+      if (existingIdx !== -1) {
+        const existing = archive[existingIdx];
+        archive[existingIdx] = {
+          ...existing,
+          studyType: 'tele',
+          ref: bookFromNote ? ("📜 Book: " + bookFromNote) : (existing.ref || ("📜 Book: " + (bookInputVal || 'Book Study'))),
+          content: val,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+        renderArchive();
+        syncActiveArchiveUi();
+        showToast("Updated archived Telescopic note: " + getArchiveEntryMeta(archive[existingIdx]).displayRef);
+        if (typeof pushToCloud === 'function') pushToCloud();
+        return;
+      }
+
+      const newEntry = {
         id: Date.now(),
         date: new Date().toISOString(),
         studyType: 'tele',
-        ref: "📜 Book: " + book,
+        ref: "📜 Book: " + (bookInputVal || bookFromNote || 'Book Study'),
         content: val
-      });
+      };
+      archive.unshift(newEntry);
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      if (forceNew) {
+        activeArchiveByType.tele = newEntry.id;
+        persistActiveArchiveState();
+      }
       renderArchive();
-      showToast("Telescopic note saved to archive");
+      syncActiveArchiveUi();
+      showToast(forceNew ? "Saved as a new archived Telescopic note" : "Telescopic note saved to archive");
       if (typeof pushToCloud === 'function') pushToCloud();
     }
 
