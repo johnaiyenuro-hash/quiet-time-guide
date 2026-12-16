@@ -1072,7 +1072,165 @@
     .archive-list {
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 1.15rem;
+    }
+    .archive-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.25rem;
+    }
+    .archive-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.3rem 0.72rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .archive-filter-pill:hover {
+      border-color: var(--border-accent);
+      color: var(--gold);
+    }
+    .archive-filter-pill.is-active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--btn-primary-text);
+      font-weight: 600;
+    }
+    body.theme-light .archive-filter-pill.is-active,
+    body.theme-sepia .archive-filter-pill.is-active {
+      color: #ffffff;
+    }
+    .archive-filter-pill.is-empty {
+      opacity: 0.58;
+    }
+    .archive-filter-count {
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+    }
+    .archive-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 1.45rem;
+    }
+    .archive-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .archive-group-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.35rem 0.15rem 0.55rem;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+    .archive-group-header:hover,
+    .archive-group-header:focus-visible {
+      border-bottom-color: var(--border-accent);
+    }
+    .archive-group-header.is-static {
+      cursor: default;
+    }
+    .archive-group-header.is-static:hover {
+      border-bottom-color: var(--border);
+    }
+    .archive-group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+    .archive-group-title {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+    .archive-group-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      padding: 0.1rem 0.48rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+    .archive-group-count.is-micro {
+      color: var(--gold);
+      border-color: var(--border-accent);
+      background: rgba(212, 175, 55, 0.12);
+    }
+    .archive-group-count.is-topical {
+      color: var(--info);
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .archive-group-count.is-tele {
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+    }
+    body.theme-light .archive-group-count.is-topical,
+    body.theme-sepia .archive-group-count.is-topical,
+    body.theme-light .archive-group-count.is-tele,
+    body.theme-sepia .archive-group-count.is-tele {
+      color: var(--text);
+    }
+    .archive-group-chevron {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-muted);
+      transition: transform 0.18s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .archive-group-header:hover .archive-group-chevron {
+      color: var(--gold);
+    }
+    .archive-group.is-collapsed .archive-group-chevron {
+      transform: rotate(-90deg);
+    }
+    .archive-group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding-top: 0.7rem;
+    }
+    .archive-group.is-collapsed .archive-group-items {
+      display: none;
+    }
+    .archive-category-empty {
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
     }
     .archive-empty {
       text-align: center;
@@ -2501,6 +2659,8 @@
       }
       .nav-tab-icon { display: none; }
       .btn { min-height: 36px; }
+      .archive-filter-pill { min-height: 36px; }
+      .archive-group-header { min-height: 40px; }
       main { padding: 0.85rem; }
       .scripture-header-bar {
         flex-direction: column;
@@ -8537,6 +8697,53 @@ function closeModal() {
       }
     }
 
+    const ARCHIVE_CATEGORIES = [
+      { type: 'micro', label: 'Microscopic Study', shortLabel: 'Microscopic', icon: '🔬', emptyHint: 'No archived Microscopic studies yet.' },
+      { type: 'topical', label: 'Topical Study', shortLabel: 'Topical', icon: '🏷️', emptyHint: 'No archived Topical studies yet.' },
+      { type: 'tele', label: 'Telescopic Study', shortLabel: 'Telescopic', icon: '📜', emptyHint: 'No archived Telescopic studies yet.' }
+    ];
+    let archiveCategoryFilter = 'all';
+    const archiveCollapsedGroups = { micro: false, topical: false, tele: false };
+
+    function setArchiveCategoryFilter(type) {
+      archiveCategoryFilter = (type === 'micro' || type === 'topical' || type === 'tele') ? type : 'all';
+      if (archiveCategoryFilter !== 'all') {
+        archiveCollapsedGroups[archiveCategoryFilter] = false;
+      }
+      renderArchive();
+    }
+
+    function toggleArchiveGroup(type) {
+      if (!(type in archiveCollapsedGroups)) return;
+      archiveCollapsedGroups[type] = !archiveCollapsedGroups[type];
+      renderArchive();
+    }
+
+    function buildArchiveRowElement(item, meta) {
+      const d = new Date(item.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      const dUpdated = item.updatedAt
+        ? ' · Updated ' + new Date(item.updatedAt).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+        : '';
+      const isEditingThis = Boolean(activeArchiveByType && Number(activeArchiveByType[meta.type]) === Number(item.id));
+      const row = document.createElement('div');
+      row.className = 'archive-row' + (isEditingThis ? ' is-editing' : '');
+      row.innerHTML = `
+        <div>
+          <div class="archive-meta-head">
+            <span class="archive-ref">${escapeCatalystHtml(meta.displayRef)}</span>
+            ${isEditingThis ? '<span class="archive-editing-pill">Editing</span>' : ''}
+          </div>
+          <div class="archive-date">${escapeCatalystHtml(d + dUpdated)}</div>
+        </div>
+        <div class="archive-actions">
+          <button type="button" class="btn btn-sm" onclick="loadArchiveItem(${item.id})" title="Open this archived note in the editor to view and update it">${isEditingThis ? 'Resume Editing' : 'Open &amp; Edit'}</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="previewArchiveItem(${item.id})" title="View formatted presentation">Rendered View</button>
+          <button type="button" class="btn btn-sm btn-danger-text" onclick="deleteArchiveItem(${item.id})">Delete</button>
+        </div>
+      `;
+      return row;
+    }
+
     function renderArchive() {
       const rawArchive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
       const archive = Array.isArray(rawArchive) ? rawArchive.map(normalizeArchiveEntry).filter(Boolean) : [];
@@ -8546,6 +8753,7 @@ function closeModal() {
       const list = document.getElementById('archiveList');
       list.innerHTML = "";
       if (archive.length === 0) {
+        archiveCategoryFilter = 'all';
         list.innerHTML =
           '<div class="archive-empty">' +
             '<div class="archive-empty-verse">&ldquo;Write thou these words...&rdquo; &mdash; Exodus 34:27</div>' +
@@ -8554,32 +8762,92 @@ function closeModal() {
           '</div>';
         return;
       }
+
+      const grouped = { micro: [], topical: [], tele: [] };
       archive.forEach(item => {
-        const d = new Date(item.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
-        const dUpdated = item.updatedAt
-          ? ' · Updated ' + new Date(item.updatedAt).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
-          : '';
         const meta = getArchiveEntryMeta(item);
-        const isEditingThis = Boolean(activeArchiveByType && Number(activeArchiveByType[meta.type]) === Number(item.id));
-        const row = document.createElement('div');
-        row.className = 'archive-row' + (isEditingThis ? ' is-editing' : '');
-        row.innerHTML = `
-          <div>
-            <div class="archive-meta-head">
-              <span class="archive-tag is-${meta.type}"><span aria-hidden="true">${meta.tagIcon}</span> ${meta.tagLabel}</span>
-              <span class="archive-ref">${escapeCatalystHtml(meta.displayRef)}</span>
-              ${isEditingThis ? '<span class="archive-editing-pill">Editing</span>' : ''}
-            </div>
-            <div class="archive-date">${escapeCatalystHtml(d + dUpdated)}</div>
-          </div>
-          <div class="archive-actions">
-            <button type="button" class="btn btn-sm" onclick="loadArchiveItem(${item.id})" title="Open this archived note in the editor to view and update it">${isEditingThis ? 'Resume Editing' : 'Open &amp; Edit'}</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="previewArchiveItem(${item.id})" title="View formatted presentation">Rendered View</button>
-            <button type="button" class="btn btn-sm btn-danger-text" onclick="deleteArchiveItem(${item.id})">Delete</button>
-          </div>
-        `;
-        list.appendChild(row);
+        const bucket = grouped[meta.type] ? meta.type : 'micro';
+        grouped[bucket].push({ item, meta });
       });
+
+      // Category filter pills
+      const filterBar = document.createElement('div');
+      filterBar.className = 'archive-filter-bar';
+      filterBar.setAttribute('role', 'group');
+      filterBar.setAttribute('aria-label', 'Filter archived notes by study category');
+
+      const allPill = document.createElement('button');
+      allPill.type = 'button';
+      allPill.className = 'archive-filter-pill' + (archiveCategoryFilter === 'all' ? ' is-active' : '');
+      allPill.setAttribute('aria-pressed', archiveCategoryFilter === 'all' ? 'true' : 'false');
+      allPill.innerHTML = `<span>All</span><span class="archive-filter-count">${archive.length}</span>`;
+      allPill.onclick = () => setArchiveCategoryFilter('all');
+      filterBar.appendChild(allPill);
+
+      ARCHIVE_CATEGORIES.forEach(cat => {
+        const count = grouped[cat.type].length;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        const isActive = archiveCategoryFilter === cat.type;
+        pill.className = 'archive-filter-pill' + (isActive ? ' is-active' : '') + (count === 0 ? ' is-empty' : '');
+        pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        pill.innerHTML = `<span aria-hidden="true">${cat.icon}</span><span>${cat.shortLabel}</span><span class="archive-filter-count">${count}</span>`;
+        pill.onclick = () => setArchiveCategoryFilter(cat.type);
+        filterBar.appendChild(pill);
+      });
+      list.appendChild(filterBar);
+
+      const groupsWrap = document.createElement('div');
+      groupsWrap.className = 'archive-groups';
+
+      const categoriesToRender = archiveCategoryFilter === 'all'
+        ? ARCHIVE_CATEGORIES.filter(cat => grouped[cat.type].length > 0)
+        : ARCHIVE_CATEGORIES.filter(cat => cat.type === archiveCategoryFilter);
+
+      categoriesToRender.forEach(cat => {
+        const entries = grouped[cat.type];
+        const isCollapsed = archiveCategoryFilter === 'all' && Boolean(archiveCollapsedGroups[cat.type]);
+        const section = document.createElement('section');
+        section.className = 'archive-group is-' + cat.type + (isCollapsed ? ' is-collapsed' : '');
+        section.setAttribute('aria-label', cat.label);
+
+        const isCollapsible = archiveCategoryFilter === 'all';
+        const headerBtn = document.createElement(isCollapsible ? 'button' : 'div');
+        if (isCollapsible) {
+          headerBtn.type = 'button';
+          headerBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+          headerBtn.onclick = () => toggleArchiveGroup(cat.type);
+        }
+        headerBtn.className = 'archive-group-header' + (isCollapsible ? '' : ' is-static');
+        headerBtn.innerHTML = `
+          <span class="archive-group-title-wrap">
+            <span aria-hidden="true">${cat.icon}</span>
+            <span class="archive-group-title">${cat.label}</span>
+            <span class="archive-group-count is-${cat.type}">${entries.length}</span>
+          </span>
+          ${isCollapsible ? '<span class="archive-group-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"></polyline></svg></span>' : ''}
+        `;
+        section.appendChild(headerBtn);
+
+        const itemsWrap = document.createElement('div');
+        itemsWrap.className = 'archive-group-items';
+        if (entries.length === 0) {
+          itemsWrap.innerHTML = `
+            <div class="archive-category-empty">
+              <div>${cat.emptyHint}</div>
+              <button type="button" class="btn btn-sm btn-subtle" onclick="setArchiveCategoryFilter('all')">Show All Categories</button>
+            </div>
+          `;
+        } else {
+          entries.forEach(({ item, meta }) => {
+            itemsWrap.appendChild(buildArchiveRowElement(item, meta));
+          });
+        }
+        section.appendChild(itemsWrap);
+        groupsWrap.appendChild(section);
+      });
+
+      list.appendChild(groupsWrap);
     }
 
     function loadArchiveItem(id) {
