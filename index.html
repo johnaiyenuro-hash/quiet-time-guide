@@ -376,26 +376,68 @@
     }
 
     .word-tool-bar {
-      margin-top: 0.75rem;
-      padding: 0.9rem 1.05rem;
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 90;
+      width: min(520px, calc(100vw - 2.5rem));
+      max-height: min(60vh, 500px);
+      margin: 0;
+      padding: 0;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-accent);
       border-radius: var(--radius);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
       display: none;
       flex-direction: column;
-      gap: 0.65rem;
+      overflow: hidden;
+    }
+    .word-tool-bar.is-open {
+      display: flex;
+      animation: floatWordPanelIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .word-tool-bar.is-dragging {
+      user-select: none;
+    }
+    @keyframes floatWordPanelIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .word-tool-bar.is-open { animation: none; }
     }
     .word-tool-header {
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
+      padding: 0.72rem 0.95rem;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      cursor: grab;
+      touch-action: none;
+    }
+    .word-tool-bar.is-dragging .word-tool-header {
+      cursor: grabbing;
+    }
+    .word-drag-grip {
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-muted);
+      opacity: 0.65;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+    .word-tool-header:hover .word-drag-grip {
+      opacity: 1;
+      color: var(--gold);
     }
     .word-label-wrap {
       display: flex;
-      align-items: baseline;
-      gap: 0.55rem;
+      align-items: center;
+      gap: 0.5rem;
     }
     .word-label-tag {
       font-size: 0.74rem;
@@ -415,6 +457,21 @@
       align-items: center;
       flex-wrap: wrap;
     }
+    .word-tool-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.8rem 0.95rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .word-tool-bar .catalyst-box {
+      margin: 0;
+    }
     .dict-cache-badge {
       font-size: 0.72rem;
       background: rgba(212, 175, 55, 0.16);
@@ -425,8 +482,8 @@
       margin-left: auto;
     }
     .live-dict-wrap {
-      padding-top: 0.65rem;
-      border-top: 1px solid var(--border);
+      padding-top: 0;
+      border-top: none;
     }
     .passage-quick-row {
       display: flex;
@@ -2378,6 +2435,10 @@
     body.theme-sepia .verse-box {
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     }
+    body.theme-light .word-tool-bar,
+    body.theme-sepia .word-tool-bar {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    }
 
     /* Responsive Breakpoints & Mobile Optimization (Placed Last to Win Cascade) */
     @media (max-width: 1120px) {
@@ -2466,6 +2527,31 @@
         line-height: 1.78;
         max-height: none;
         overflow-y: visible;
+      }
+      .word-tool-bar {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-width: 100%;
+        max-height: 52vh;
+        border-radius: var(--radius) var(--radius) 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .word-tool-header {
+        cursor: default;
+        touch-action: auto;
+        padding: 0.65rem 0.85rem;
+      }
+      .word-drag-grip {
+        display: none;
+      }
+      .word-tool-body {
+        padding: 0.7rem 0.85rem 0.85rem;
       }
       .text-input { min-width: 0; }
       .studio-select-wrap { flex: 1 1 100%; }
@@ -2810,10 +2896,13 @@
         </div>
       </div>
 
-      <!-- WORD TOOLBAR & LIVE DICTIONARY: ALWAYS DIRECTLY UNDER VERSE BOX -->
-      <div id="wordToolbar" class="word-tool-bar" style="display:none;">
-        <div class="word-tool-header">
+      <!-- WORD TOOLBAR & LIVE DICTIONARY: FLOATING DEFINITION PANEL -->
+      <div id="wordToolbar" class="word-tool-bar" role="region" aria-label="Word definition and study tools">
+        <div class="word-tool-header" id="wordToolbarHeader" title="Drag to reposition">
           <div class="word-label-wrap">
+            <span class="word-drag-grip" aria-hidden="true">
+              <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/><circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/><circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg>
+            </span>
             <span class="word-label-tag">Selected Word</span>
             <span id="selectedWordLabel" class="word-label-value"></span>
           </div>
@@ -2825,15 +2914,17 @@
           </div>
         </div>
 
-        <div id="wordCatalystBox" class="catalyst-box" aria-live="polite" style="display:none;"></div>
+        <div class="word-tool-body" id="wordToolbarBody">
+          <div id="wordCatalystBox" class="catalyst-box" aria-live="polite" style="display:none;"></div>
 
-        <div class="live-dict-wrap">
-          <div class="studio-header" style="margin-bottom:0.35rem;">
-            <span class="meta-label">Live Dictionary / Lexicon Definition</span>
-            <button type="button" class="btn btn-sm btn-compact" onclick="insertDictDefinitionToNotes()">+ Insert Definition to Notes</button>
-          </div>
-          <div id="dictContentArea">
-            <div class="meta-hint" style="font-style:italic;">Looking up definition...</div>
+          <div class="live-dict-wrap">
+            <div class="studio-header" style="margin-bottom:0.35rem;">
+              <span class="meta-label">Live Dictionary / Lexicon Definition</span>
+              <button type="button" class="btn btn-sm btn-compact" onclick="insertDictDefinitionToNotes()">+ Insert Definition to Notes</button>
+            </div>
+            <div id="dictContentArea">
+              <div class="meta-hint" style="font-style:italic;">Looking up definition...</div>
+            </div>
           </div>
         </div>
       </div>
@@ -4526,6 +4617,95 @@
       );
     }
 
+    let wordToolbarCustomPos = null;
+
+    function clampWordToolbarPosition() {
+      const toolbar = document.getElementById('wordToolbar');
+      if (!toolbar) return;
+      if (window.innerWidth <= 640 || !wordToolbarCustomPos) {
+        toolbar.style.left = '';
+        toolbar.style.top = '';
+        toolbar.style.right = '';
+        toolbar.style.bottom = '';
+        return;
+      }
+      if (!toolbar.classList.contains('is-open')) return;
+      const rect = toolbar.getBoundingClientRect();
+      const pad = 12;
+      const minTop = 60;
+      const maxLeft = Math.max(pad, window.innerWidth - rect.width - pad);
+      const maxTop = Math.max(minTop, window.innerHeight - rect.height - pad);
+      const clampedLeft = Math.min(Math.max(wordToolbarCustomPos.left, pad), maxLeft);
+      const clampedTop = Math.min(Math.max(wordToolbarCustomPos.top, minTop), maxTop);
+      toolbar.style.left = clampedLeft + 'px';
+      toolbar.style.top = clampedTop + 'px';
+      toolbar.style.right = 'auto';
+      toolbar.style.bottom = 'auto';
+    }
+
+    (function initFloatingWordToolbar() {
+      const toolbar = document.getElementById('wordToolbar');
+      const header = document.getElementById('wordToolbarHeader');
+      if (!toolbar || !header) return;
+
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let originLeft = 0;
+      let originTop = 0;
+      let activePointerId = null;
+
+      header.addEventListener('pointerdown', (e) => {
+        if (window.innerWidth <= 640) return;
+        if (e.button !== 0) return;
+        if (e.target.closest('button, a, input, select, textarea')) return;
+        const rect = toolbar.getBoundingClientRect();
+        dragging = true;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        originLeft = rect.left;
+        originTop = rect.top;
+        toolbar.classList.add('is-dragging');
+        if (header.setPointerCapture) {
+          try { header.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        e.preventDefault();
+      });
+
+      header.addEventListener('pointermove', (e) => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        wordToolbarCustomPos = {
+          left: originLeft + (e.clientX - startX),
+          top: originTop + (e.clientY - startY)
+        };
+        clampWordToolbarPosition();
+      });
+
+      const endDrag = (e) => {
+        if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        dragging = false;
+        toolbar.classList.remove('is-dragging');
+        if (header.releasePointerCapture && activePointerId !== null) {
+          try { header.releasePointerCapture(activePointerId); } catch (_) {}
+        }
+        activePointerId = null;
+      };
+
+      header.addEventListener('pointerup', endDrag);
+      header.addEventListener('pointercancel', endDrag);
+
+      window.addEventListener('resize', clampWordToolbarPosition);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (wordToolbarCustomPos && toolbar.classList.contains('is-open')) {
+            clampWordToolbarPosition();
+          }
+        });
+        ro.observe(toolbar);
+      }
+    })();
+
     function selectWord(word, el) {
       const clean = word.replace(/[^\w]/g, '');
       // Toggle off if clicking the already selected word
@@ -4539,9 +4719,33 @@
       if (el) el.classList.add('selected');
 
       const toolbar = document.getElementById('wordToolbar');
-      toolbar.style.display = 'flex';
+      const body = document.getElementById('wordToolbarBody');
+      toolbar.style.display = '';
+      toolbar.classList.add('is-open');
+      if (body) body.scrollTop = 0;
       document.getElementById('selectedWordLabel').textContent = '"' + activeWord + '"';
       dismissCatalystBox('wordCatalystBox');
+      clampWordToolbarPosition();
+
+      if (el && typeof el.getBoundingClientRect === 'function') {
+        requestAnimationFrame(() => {
+          clampWordToolbarPosition();
+          const elRect = el.getBoundingClientRect();
+          const panelRect = toolbar.getBoundingClientRect();
+          const horizOverlap = elRect.left < panelRect.right && elRect.right > panelRect.left;
+          const vertOverlap = elRect.bottom > panelRect.top - 12 && elRect.top < panelRect.bottom;
+          if (horizOverlap && vertOverlap) {
+            const verseDisplay = document.getElementById('verseDisplay');
+            const isInternallyScrollable = verseDisplay && (verseDisplay.scrollHeight > verseDisplay.clientHeight + 4);
+            if (!isInternallyScrollable) {
+              const delta = elRect.bottom - (panelRect.top - 16);
+              if (delta > 0) {
+                window.scrollBy({ top: delta, behavior: 'smooth' });
+              }
+            }
+          }
+        });
+      }
 
       fetchLiveDefinition(activeWord);
     }
@@ -4550,7 +4754,10 @@
       activeWord = "";
       document.querySelectorAll('.verse-word').forEach(w => w.classList.remove('selected'));
       const toolbar = document.getElementById('wordToolbar');
-      if (toolbar) toolbar.style.display = 'none';
+      if (toolbar) {
+        toolbar.classList.remove('is-open');
+        toolbar.style.display = '';
+      }
       dismissCatalystBox('wordCatalystBox');
       latestDictData = null;
     }
@@ -8652,6 +8859,7 @@ function closeModal() {
       }
       if (e.key === 'Escape') {
         if (typeof exitAllArrangeModes === 'function') exitAllArrangeModes();
+        if (typeof deselectWord === 'function') deselectWord();
         closeSevenStepsDrawer();
         closeSyncModal();
         closeRestoreModal();
