@@ -1063,6 +1063,62 @@
       gap: 0.5rem;
       flex-wrap: wrap;
     }
+    .sermon-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .sermon-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    .sermon-meta-grid .text-input,
+    .sermon-form .text-input {
+      width: 100%;
+      min-width: 0;
+    }
+    .sermon-inline-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .sermon-inline-row .text-input {
+      flex: 1 1 180px;
+      width: auto;
+    }
+    .sermon-capture-section {
+      margin-top: 1.05rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .sermon-section-heading {
+      font-family: var(--font-head);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 0.15rem;
+    }
+    .sermon-section-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .sermon-stamp-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .sermon-takeaway-textarea {
+      min-height: 76px;
+      line-height: 1.55;
+      width: 100%;
+    }
     .field-label {
       font-size: 0.8rem;
       font-weight: 500;
@@ -1194,10 +1250,17 @@
       border-color: rgba(52, 211, 153, 0.35);
       background: rgba(52, 211, 153, 0.1);
     }
+    .archive-group-count.is-sermon {
+      color: var(--prayer);
+      border-color: rgba(192, 132, 252, 0.35);
+      background: rgba(192, 132, 252, 0.12);
+    }
     body.theme-light .archive-group-count.is-topical,
     body.theme-sepia .archive-group-count.is-topical,
     body.theme-light .archive-group-count.is-tele,
-    body.theme-sepia .archive-group-count.is-tele {
+    body.theme-sepia .archive-group-count.is-tele,
+    body.theme-light .archive-group-count.is-sermon,
+    body.theme-sepia .archive-group-count.is-sermon {
       color: var(--text);
     }
     .archive-group-chevron {
@@ -1341,10 +1404,17 @@
       border-color: rgba(52, 211, 153, 0.35);
       background: rgba(52, 211, 153, 0.1);
     }
+    .archive-tag.is-sermon {
+      color: var(--prayer);
+      border-color: rgba(192, 132, 252, 0.35);
+      background: rgba(192, 132, 252, 0.12);
+    }
     body.theme-light .archive-tag.is-topical,
     body.theme-sepia .archive-tag.is-topical,
     body.theme-light .archive-tag.is-tele,
-    body.theme-sepia .archive-tag.is-tele {
+    body.theme-sepia .archive-tag.is-tele,
+    body.theme-light .archive-tag.is-sermon,
+    body.theme-sepia .archive-tag.is-sermon {
       color: var(--text);
     }
     .archive-ref {
@@ -2602,6 +2672,7 @@
     @media (max-width: 1120px) {
       .brand-sub { display: none; }
       .header-actions .btn { white-space: nowrap; }
+      .nav-tab-btn { padding: 0.34rem 0.62rem; font-size: 0.75rem; }
     }
     @media (max-width: 860px) {
       .study-grid { grid-template-columns: minmax(0, 1fr); }
@@ -2644,18 +2715,21 @@
         order: 3;
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 2px;
         padding: 3px;
       }
       .nav-tab-btn {
         justify-content: center;
         min-height: 36px;
-        padding: 0.32rem 0.25rem;
-        font-size: 0.72rem;
-        gap: 0.2rem;
+        padding: 0.32rem 0.15rem;
+        font-size: 0.7rem;
+        gap: 0.15rem;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      .sermon-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
       .nav-tab-icon { display: none; }
       .btn { min-height: 36px; }
@@ -2948,6 +3022,7 @@
         <button type="button" class="nav-tab-btn active" id="navMicro" role="tab" aria-selected="true" aria-controls="microTab" onclick="switchMainTab('microTab', this)"><span class="nav-tab-icon" aria-hidden="true">🔬</span> Microscopic</button>
         <button type="button" class="nav-tab-btn" id="navTopical" role="tab" aria-selected="false" aria-controls="topicalTab" onclick="switchMainTab('topicalTab', this)"><span class="nav-tab-icon" aria-hidden="true">🏷️</span> Topical</button>
         <button type="button" class="nav-tab-btn" id="navTele" role="tab" aria-selected="false" aria-controls="telescopicTab" onclick="switchMainTab('telescopicTab', this)"><span class="nav-tab-icon" aria-hidden="true">📜</span> Telescopic</button>
+        <button type="button" class="nav-tab-btn" id="navSermon" role="tab" aria-selected="false" aria-controls="sermonTab" onclick="switchMainTab('sermonTab', this)"><span class="nav-tab-icon" aria-hidden="true">🎙️</span> Sermons</button>
         <button type="button" class="nav-tab-btn" id="navArchive" role="tab" aria-selected="false" aria-controls="archiveTab" onclick="switchMainTab('archiveTab', this)"><span class="nav-tab-icon" aria-hidden="true">📁</span> Archive (<span id="archiveCount" class="archive-count">0</span>)</button>
       </nav>
 
@@ -3400,7 +3475,129 @@
       </div>
     </div>
 
-    <!-- TAB 4: QUIET TIME ARCHIVE -->
+    <!-- TAB 4: SERMONS / MESSAGES NOTES -->
+    <div id="sermonTab" class="tab-section">
+      <div class="study-grid">
+        <div class="study-left">
+          <div class="study-surface">
+            <div class="card-header">
+              <div>
+                <h2><span class="has-tooltip" data-tooltip="Capture preaching points, cited scriptures, memorable quotes, and personal takeaways while listening to a live sermon, message, or teaching.">Sermon &amp; Message Notes <span class="term-help-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="7"></circle><line x1="8" y1="7" x2="8" y2="12"></line><line x1="8" y1="4" x2="8.01" y2="4"></line></svg></span></span></h2>
+                <div class="card-subtitle">Record message details, jump to cited scriptures, and capture points as you listen.</div>
+              </div>
+            </div>
+
+            <div class="sermon-form">
+              <div>
+                <label for="sermonTitle" class="field-label">Message Title:</label>
+                <input type="text" id="sermonTitle" class="text-input" placeholder="e.g. The Art of Hearing, Walking by Faith, Sunday Message..." spellcheck="true" lang="en" oninput="onSermonFieldInput()">
+              </div>
+
+              <div class="sermon-meta-grid">
+                <div>
+                  <label for="sermonSpeaker" class="field-label">Preacher / Speaker:</label>
+                  <input type="text" id="sermonSpeaker" class="text-input" placeholder="e.g. Bishop Dag Heward-Mills, Pastor..." spellcheck="true" lang="en" oninput="onSermonFieldInput()">
+                </div>
+                <div>
+                  <label for="sermonDate" class="field-label">Date / Service:</label>
+                  <input type="text" id="sermonDate" class="text-input" placeholder="e.g. Sunday Service, Camp Meeting..." spellcheck="true" lang="en" oninput="onSermonFieldInput()">
+                </div>
+              </div>
+
+              <div>
+                <label for="sermonTextRef" class="field-label">Main Scripture Text:</label>
+                <div class="sermon-inline-row">
+                  <input type="text" id="sermonTextRef" class="text-input" placeholder="e.g. Hebrews 11:1-6, Romans 12:1-2..." spellcheck="true" lang="en" oninput="onSermonFieldInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();loadSermonMainPassage();}">
+                  <button type="button" class="btn btn-sm" onclick="loadSermonMainPassage()" title="Load this scripture into the Scripture Desk above">📖 Load Passage</button>
+                </div>
+              </div>
+
+              <div class="tele-form-footer">
+                <span class="meta-hint">Saved automatically</span>
+                <button type="button" class="btn btn-primary btn-sm" onclick="insertSermonHeader()">+ Insert Message Header</button>
+              </div>
+            </div>
+
+            <!-- Live Listening Quick-Capture Tools -->
+            <div class="sermon-capture-section">
+              <div>
+                <div class="sermon-section-heading">Live Listening Quick-Capture</div>
+                <div class="sermon-section-hint">Stamp clean headings and scripture citations into your notes without losing track of the preaching.</div>
+              </div>
+
+              <div>
+                <label for="sermonQuickVerseInput" class="field-label">Cited Scripture Jump:</label>
+                <div class="sermon-inline-row">
+                  <input type="text" id="sermonQuickVerseInput" class="text-input" placeholder="Preacher cited a verse? e.g. Isaiah 40:31..." spellcheck="true" lang="en" onkeydown="if(event.key==='Enter'){event.preventDefault();sermonQuickLookupVerse(event.shiftKey);}">
+                  <button type="button" class="btn btn-sm" onclick="sermonQuickLookupVerse(false)" title="Load verse into the Scripture Desk above">🔍 Load</button>
+                  <button type="button" class="btn btn-sm btn-gold-outline" onclick="sermonQuickLookupVerse(true)" title="Load verse and insert it directly into Sermon Notes">+ Load &amp; Insert</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="field-label">Quick-Insert Beats:</div>
+                <div class="sermon-stamp-row">
+                  <button type="button" class="btn btn-sm" onclick="insertSermonBeat('point')" title="Insert next numbered preaching point">+ Point</button>
+                  <button type="button" class="btn btn-sm" onclick="insertSermonBeat('quote')" title="Insert a preacher quote block">+ Quote</button>
+                  <button type="button" class="btn btn-sm" onclick="insertSermonBeat('application')" title="Insert Personal Application section">+ Application</button>
+                  <button type="button" class="btn btn-sm" onclick="insertSermonBeat('prayer')" title="Insert Prayer Response section">+ Prayer</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="sermonTakeaway" class="field-label">Key Takeaway / Action Step:</label>
+                <textarea id="sermonTakeaway" class="input-textarea sermon-takeaway-textarea" rows="2" placeholder="What is God speaking to you personally to remember, obey, or pray through from this message?" spellcheck="true" lang="en" oninput="onSermonFieldInput()"></textarea>
+                <div class="tele-form-footer" style="margin-top:0.5rem;">
+                  <span class="meta-hint">Saved automatically</span>
+                  <button type="button" class="btn btn-sm" onclick="insertSermonTakeaway()">+ Insert Takeaway</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated Right Column: Sermon Notes Studio -->
+        <div class="study-right">
+          <div class="studio-panel">
+            <div class="studio-header">
+              <div class="studio-title"><span>🎙️ Sermon Notes</span></div>
+              <div class="studio-actions">
+                <button type="button" id="insertSermonScriptureBtn" class="btn btn-sm" onclick="insertCurrentScriptureToSermon()" title="Insert scripture into sermon notes">+ Scripture</button>
+                <button type="button" class="btn btn-sm" onclick="copyNotesForWhatsApp()" title="Copy formatted sermon notes ready to share on WhatsApp or chat">💬 Share Notes</button>
+                <button type="button" class="btn btn-sm studio-size-btn" data-notes-size-btn onclick="cycleNotesBoxSize()" title="Increase notes box size (Standard → Wide → Full Width)" aria-label="Increase notes box size" aria-pressed="false">⤢ Expand</button>
+                <button type="button" class="btn btn-sm" onclick="resetSermonStudy()" title="Reset Sermon notes and message details to default">↺ Reset All</button>
+              </div>
+            </div>
+
+            <div id="sermonArchiveEditingBar" class="archive-editing-bar" aria-live="polite">
+              <div class="archive-editing-info">
+                <span class="meta-label">Editing Archive:</span>
+                <span id="sermonArchiveEditingRef" class="archive-editing-title"></span>
+                <span id="sermonArchiveEditingDate"></span>
+              </div>
+              <div class="archive-editing-actions">
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="saveSermonToArchive(true)" title="Save a separate new copy in the archive instead of updating">+ Save as New</button>
+                <button type="button" class="btn btn-sm btn-subtle btn-compact" onclick="detachActiveArchive('sermon')" title="Stop editing this archived entry without clearing your notes">Detach</button>
+              </div>
+            </div>
+            <div class="note-format-bar" data-format-bar></div>
+            <div id="sermonJournalEditor" class="unified-editor" contenteditable="true" spellcheck="true" lang="en" placeholder="Take live notes as you listen to the message — points, scriptures, quotes, and personal revelations..."></div>
+            <div id="sermonJournalArrange" class="note-arrange-surface" style="display:none;" aria-label="Arrange Sermon Notes blocks"></div>
+            <textarea id="sermonJournalText" style="display:none;"></textarea>
+
+            <div class="studio-footer">
+              <button type="button" class="btn btn-gold-outline studio-save-btn" id="sermonBottomSaveBtn" data-default-label="💾 Save Sermon Note" onclick="manualSaveCloud()">💾 Save Sermon Note</button>
+              <button type="button" id="sermonArchiveBtn" class="btn studio-archive-btn" data-default-label="+ Archive Sermon" onclick="saveSermonToArchive()">+ Archive Sermon</button>
+            </div>
+            <div class="studio-resize-handle" data-notes-resize-handle role="separator" aria-orientation="horizontal" aria-label="Drag to resize notes box height" tabindex="0" title="Drag up or down to resize notes box height (double-click to reset)">
+              <span class="studio-resize-grip" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: QUIET TIME ARCHIVE -->
     <div id="archiveTab" class="tab-section">
       <div class="card">
         <div class="card-header">
@@ -3590,6 +3787,7 @@
           <button type="button" id="fullSheetTabMicro" class="active" onclick="switchFullSheetTab('micro')">🔬 Microscopic Study</button>
           <button type="button" id="fullSheetTabTopical" onclick="switchFullSheetTab('topical')">🏷️ Topical Study</button>
           <button type="button" id="fullSheetTabTele" onclick="switchFullSheetTab('tele')">📜 Telescopic Study</button>
+          <button type="button" id="fullSheetTabSermon" onclick="switchFullSheetTab('sermon')">🎙️ Sermon Notes</button>
         </div>
       </div>
       <div class="modal-body" id="modalContent" style="padding:1.5rem; overflow-y:auto; flex:1;"></div>
@@ -3611,7 +3809,7 @@
         <div class="guide-modal-toc" aria-label="Guide topics">
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmStart')">1. Quick Start</button>
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmScripture')">2. Scripture &amp; Words</button>
-          <button type="button" class="verse-chip" onclick="scrollGuideSection('gmModes')">3. 3 Study Modes</button>
+          <button type="button" class="verse-chip" onclick="scrollGuideSection('gmModes')">3. Study Modes &amp; Sermons</button>
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmNotes')">4. Notes &amp; Spellcheck</button>
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmShare')">5. Share QT &amp; A4 Print</button>
           <button type="button" class="verse-chip" onclick="scrollGuideSection('gmSync')">6. Sync Health &amp; Backups</button>
@@ -3638,11 +3836,12 @@
         </div>
 
         <div id="gmModes" class="guide-modal-section">
-          <h3>3. The Three Bible Study Modes</h3>
+          <h3>3. Study Modes &amp; Sermon Notes</h3>
           <ul>
             <li><strong>🔬 Microscopic (13 Questions):</strong> Deep word-by-word reflection with <strong>✨ Study Hint</strong> (auto-reloads whenever your selected verse changes) and one-click insertion into notes.</li>
             <li><strong>🏷️ Topical (Six W's):</strong> Study biblical themes like Faith, Patience, Love, or Zeal. Typing a topic auto-loads its definition and suggests related verses you can load into the verse selector with one click.</li>
             <li><strong>📜 Telescopic (Whole-Book):</strong> Map a whole book's author, context, and central theme across all 66 books, with <strong>📖 Load Passage</strong> to jump straight into chapter 1.</li>
+            <li><strong>🎙️ Sermons (Live Message Notes):</strong> Capture message title, preacher, date/service, main text, cited scriptures (<strong>+ Load &amp; Insert</strong>), numbered points, quotes, and takeaways while listening to preaching.</li>
           </ul>
         </div>
 
@@ -3807,7 +4006,7 @@
 
     function normalizeArchiveEntry(raw) {
       if (!raw || typeof raw !== 'object' || typeof raw.content !== 'string') return null;
-      const validTypes = ['micro', 'topical', 'tele'];
+      const validTypes = ['micro', 'topical', 'tele', 'sermon'];
       const studyType = (typeof raw.studyType === 'string' && validTypes.includes(raw.studyType)) ? raw.studyType : '';
       const entry = {
         id: Number(raw.id) || Date.now(),
@@ -3838,6 +4037,14 @@
           tagIcon: '📜',
           tagLabel: 'Telescopic',
           displayRef: ref.replace(/^📜\s*Book:\s*/i, '').trim() || 'Book Study'
+        };
+      }
+      if (explicitType === 'sermon' || ref.startsWith('🎙️ Sermon:') || /^#{1,2}\s*(?:Sermon Notes|Message:)/im.test(content)) {
+        return {
+          type: 'sermon',
+          tagIcon: '🎙️',
+          tagLabel: 'Sermon',
+          displayRef: ref.replace(/^🎙️\s*Sermon:\s*/i, '').trim() || 'Sermon Notes'
         };
       }
       const firstNoteRef = getFirstScriptureRefFromNote(content);
@@ -4647,6 +4854,17 @@
         }
       }
 
+      const sermonInsertBtn = document.getElementById('insertSermonScriptureBtn');
+      if (sermonInsertBtn) {
+        if (selected.length > 0) {
+          sermonInsertBtn.textContent = '+ Selected (' + selected.length + ')';
+          sermonInsertBtn.title = 'Insert selected verse(s) (' + summaryRef + ') into sermon notes';
+        } else {
+          sermonInsertBtn.textContent = '+ Scripture';
+          sermonInsertBtn.title = 'Insert scripture into sermon notes';
+        }
+      }
+
       const outlineBtn = document.getElementById('outlineAllVersesBtn');
       if (outlineBtn) {
         if (selected.length > 0) {
@@ -5330,7 +5548,8 @@
     const editorSavedRanges = {
       'journalEditor': null,
       'topicalJournalEditor': null,
-      'teleJournalEditor': null
+      'teleJournalEditor': null,
+      'sermonJournalEditor': null
     };
 
     function saveEditorSelection() {
@@ -5637,20 +5856,25 @@
       let type = 'micro';
       if (editor.id === 'topicalJournalEditor') type = 'topical';
       else if (editor.id === 'teleJournalEditor') type = 'tele';
+      else if (editor.id === 'sermonJournalEditor') type = 'sermon';
 
       const md = htmlToMarkdown(editor.innerHTML);
       const hiddenArea = (type === 'topical') 
         ? document.getElementById('topicalJournalText') 
         : (type === 'tele') 
           ? document.getElementById('teleJournalText') 
-          : document.getElementById('journalText');
+          : (type === 'sermon')
+            ? document.getElementById('sermonJournalText')
+            : document.getElementById('journalText');
       if (hiddenArea) hiddenArea.value = md;
 
       const key = (type === 'topical') 
         ? (typeof TOPICAL_DRAFT_KEY !== 'undefined' ? TOPICAL_DRAFT_KEY : 'qt_topical_draft_v2')
         : (type === 'tele') 
           ? (typeof TELE_DRAFT_KEY !== 'undefined' ? TELE_DRAFT_KEY : 'qt_telescopic_draft_v2')
-          : DRAFT_KEY;
+          : (type === 'sermon')
+            ? (typeof SERMON_DRAFT_KEY !== 'undefined' ? SERMON_DRAFT_KEY : 'qt_sermon_draft_v2')
+            : DRAFT_KEY;
 
       localStorage.setItem(key, md);
       if (typeof recordLocalSaveTime === 'function') recordLocalSaveTime();
@@ -5858,7 +6082,7 @@
     }
 
     function initKeyboardFormatShortcuts() {
-      ['journalEditor', 'topicalJournalEditor', 'teleJournalEditor'].forEach(id => {
+      ['journalEditor', 'topicalJournalEditor', 'teleJournalEditor', 'sermonJournalEditor'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('paste', (e) => handleUnifiedEditorPaste(e, el));
@@ -6264,7 +6488,7 @@
       onVerseInput(ref, true);
     }
 
-    function onVerseInput(val, immediate = false) {
+    function onVerseInput(val, immediate = false, onLoaded = null) {
       clearTimeout(lookupDebounce);
       if (!val) {
         setVerseLookupStatus('');
@@ -6329,6 +6553,7 @@
                       renderVerseDisplay();
                       setVerseLookupStatus('✓ Loaded ' + currentScripture.reference + ' (YLT)', 'is-ok');
                       showToast("Verse loaded: " + currentScripture.reference + " (YLT)");
+                      if (typeof onLoaded === 'function') onLoaded(currentScripture);
                       return;
                     }
                   }
@@ -6352,6 +6577,7 @@
                 renderVerseDisplay();
                 setVerseLookupStatus('✓ Loaded ' + currentScripture.reference + ' (YLT)', 'is-ok');
                 showToast("Verse loaded: " + currentScripture.reference + " (YLT)");
+                if (typeof onLoaded === 'function') onLoaded(currentScripture);
                 return;
               }
             }
@@ -6372,6 +6598,7 @@
               renderVerseDisplay();
               setVerseLookupStatus('✓ Loaded ' + currentScripture.reference + ' (' + currentScripture.version + ')', 'is-ok');
               showToast("Verse loaded: " + currentScripture.reference + " (" + currentScripture.version + ")");
+              if (typeof onLoaded === 'function') onLoaded(currentScripture);
               return;
             }
           }
@@ -6918,9 +7145,11 @@
     const DRAFT_KEY = 'qt_user_draft_v2';
     const TOPICAL_DRAFT_KEY = 'qt_topical_draft_v2';
     const TELE_DRAFT_KEY = 'qt_telescopic_draft_v2';
+    const SERMON_DRAFT_KEY = 'qt_sermon_draft_v2';
+    const SERMON_FIELDS_KEY = 'qt_sermon_fields_v1';
     const ARCHIVE_KEY = 'qt_user_archive_v2';
     const ACTIVE_ARCHIVE_KEY = 'qt_active_archive_by_type_v1';
-    let activeArchiveByType = { micro: null, topical: null, tele: null };
+    let activeArchiveByType = { micro: null, topical: null, tele: null, sermon: null };
 
     function loadActiveArchiveState() {
       try {
@@ -6928,10 +7157,11 @@
         activeArchiveByType = {
           micro: raw && raw.micro ? Number(raw.micro) : null,
           topical: raw && raw.topical ? Number(raw.topical) : null,
-          tele: raw && raw.tele ? Number(raw.tele) : null
+          tele: raw && raw.tele ? Number(raw.tele) : null,
+          sermon: raw && raw.sermon ? Number(raw.sermon) : null
         };
       } catch (e) {
-        activeArchiveByType = { micro: null, topical: null, tele: null };
+        activeArchiveByType = { micro: null, topical: null, tele: null, sermon: null };
       }
     }
 
@@ -6953,7 +7183,7 @@
     }
 
     function setActiveArchiveForType(type, id) {
-      if (!['micro', 'topical', 'tele'].includes(type)) return;
+      if (!['micro', 'topical', 'tele', 'sermon'].includes(type)) return;
       activeArchiveByType[type] = id ? Number(id) : null;
       persistActiveArchiveState();
       syncActiveArchiveUi();
@@ -6961,7 +7191,7 @@
     }
 
     function detachActiveArchive(type, silent = false) {
-      if (!['micro', 'topical', 'tele'].includes(type)) return;
+      if (!['micro', 'topical', 'tele', 'sermon'].includes(type)) return;
       const hadActive = Boolean(activeArchiveByType[type]);
       activeArchiveByType[type] = null;
       persistActiveArchiveState();
@@ -6994,6 +7224,13 @@
           dateId: 'teleArchiveEditingDate',
           btnId: 'teleArchiveBtn',
           defaultLabel: '+ Archive Note'
+        },
+        sermon: {
+          barId: 'sermonArchiveEditingBar',
+          refId: 'sermonArchiveEditingRef',
+          dateId: 'sermonArchiveEditingDate',
+          btnId: 'sermonArchiveBtn',
+          defaultLabel: '+ Archive Sermon'
         }
       };
 
@@ -7101,6 +7338,7 @@
       const draft = readDraftForSync('journalEditor', 'journalText', DRAFT_KEY);
       const topicalDraft = readDraftForSync('topicalJournalEditor', 'topicalJournalText', TOPICAL_DRAFT_KEY);
       const teleDraft = readDraftForSync('teleJournalEditor', 'teleJournalText', TELE_DRAFT_KEY);
+      const sermonDraft = readDraftForSync('sermonJournalEditor', 'sermonJournalText', SERMON_DRAFT_KEY);
       const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
 
       const microAnswers = {};
@@ -7119,10 +7357,16 @@
         draft,
         topicalDraft,
         teleDraft,
+        sermonDraft,
         topicalTopic: document.getElementById('topicalTopic')?.value || '',
         teleBook: document.getElementById('teleBook')?.value || '',
         teleContext: document.getElementById('teleContext')?.value || '',
         teleTheme: document.getElementById('teleTheme')?.value || '',
+        sermonTitle: document.getElementById('sermonTitle')?.value || '',
+        sermonSpeaker: document.getElementById('sermonSpeaker')?.value || '',
+        sermonDate: document.getElementById('sermonDate')?.value || '',
+        sermonTextRef: document.getElementById('sermonTextRef')?.value || '',
+        sermonTakeaway: document.getElementById('sermonTakeaway')?.value || '',
         microAnswers,
         topicalAnswers,
         archive,
@@ -7170,6 +7414,18 @@
         if (teleToApply !== data.teleDraft) anyDraftDateRefreshed = true;
       }
 
+      if (data.sermonDraft !== undefined) {
+        const sermonToApply = typeof refreshJournalHeadingDate === 'function'
+          ? refreshJournalHeadingDate(data.sermonDraft, { forceOnAnyHeading: refreshDate })
+          : data.sermonDraft;
+        const sermonArea = document.getElementById('sermonJournalText');
+        const sermonEditor = document.getElementById('sermonJournalEditor');
+        if (sermonArea) sermonArea.value = sermonToApply;
+        if (sermonEditor) sermonEditor.innerHTML = parseMarkdown(sermonToApply);
+        localStorage.setItem(SERMON_DRAFT_KEY, sermonToApply);
+        if (sermonToApply !== data.sermonDraft) anyDraftDateRefreshed = true;
+      }
+
       if (anyDraftDateRefreshed && typeof debounceCloudSync === 'function') {
         debounceCloudSync();
       }
@@ -7192,6 +7448,27 @@
       if (typeof data.teleTheme === 'string') {
         const thmInput = document.getElementById('teleTheme');
         if (thmInput) thmInput.value = data.teleTheme;
+      }
+      if (typeof data.sermonTitle === 'string' || typeof data.sermonSpeaker === 'string' || typeof data.sermonDate === 'string' || typeof data.sermonTextRef === 'string' || typeof data.sermonTakeaway === 'string') {
+        const sTitle = document.getElementById('sermonTitle');
+        const sSpeaker = document.getElementById('sermonSpeaker');
+        const sDate = document.getElementById('sermonDate');
+        const sTextRef = document.getElementById('sermonTextRef');
+        const sTakeaway = document.getElementById('sermonTakeaway');
+        if (typeof data.sermonTitle === 'string' && sTitle) sTitle.value = data.sermonTitle;
+        if (typeof data.sermonSpeaker === 'string' && sSpeaker) sSpeaker.value = data.sermonSpeaker;
+        if (typeof data.sermonDate === 'string' && sDate) sDate.value = data.sermonDate;
+        if (typeof data.sermonTextRef === 'string' && sTextRef) sTextRef.value = data.sermonTextRef;
+        if (typeof data.sermonTakeaway === 'string' && sTakeaway) sTakeaway.value = data.sermonTakeaway;
+        try {
+          localStorage.setItem(SERMON_FIELDS_KEY, JSON.stringify({
+            title: sTitle ? sTitle.value : '',
+            speaker: sSpeaker ? sSpeaker.value : '',
+            date: sDate ? sDate.value : '',
+            textRef: sTextRef ? sTextRef.value : '',
+            takeaway: sTakeaway ? sTakeaway.value : ''
+          }));
+        } catch (e) {}
       }
 
       if (data.microAnswers && typeof data.microAnswers === 'object') {
@@ -7770,9 +8047,9 @@
     function refreshJournalHeadingDate(text, { forceOnAnyHeading = false } = {}) {
       if (typeof text !== 'string' || !text.trim()) return text;
       const today = getTodayQuietTimeDate();
-      const isStarterOnly = /^#\s*Quiet Time\s*[—–-]\s*[^\r\n]+$/i.test(text.trim());
+      const isStarterOnly = /^#\s*(?:Quiet Time|Sermon Notes)\s*[—–-]\s*[^\r\n]+$/i.test(text.trim());
       if (!forceOnAnyHeading && !isStarterOnly) return text;
-      return text.replace(/^(\s*#\s*Quiet Time\s*[—–-]\s*)([^\r\n]+)/i, (full, prefix, suffix) => {
+      return text.replace(/^(\s*#\s*(?:Quiet Time|Sermon Notes)\s*[—–-]\s*)([^\r\n]+)/i, (full, prefix, suffix) => {
         if (!/\d/.test(suffix) && !isStarterOnly) return full;
         return prefix + today;
       });
@@ -7920,7 +8197,7 @@ function resetMicroStudy() {
         const keysToDelete = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (k && (k.startsWith('qt_') || k === DRAFT_KEY || k === TOPICAL_DRAFT_KEY || k === TELE_DRAFT_KEY || k === ARCHIVE_KEY || k === SNAPSHOT_KEY || k === SYNC_KEY_STORAGE || k === SYNC_TIME_STORAGE || k === 'qt_last_saved_time_v2')) {
+          if (k && (k.startsWith('qt_') || k === DRAFT_KEY || k === TOPICAL_DRAFT_KEY || k === TELE_DRAFT_KEY || k === SERMON_DRAFT_KEY || k === SERMON_FIELDS_KEY || k === ARCHIVE_KEY || k === SNAPSHOT_KEY || k === SYNC_KEY_STORAGE || k === SYNC_TIME_STORAGE || k === 'qt_last_saved_time_v2')) {
             keysToDelete.push(k);
           }
         }
@@ -8293,6 +8570,8 @@ function openRestoreModal() {
           activeTab = 'topical';
         } else if (currentActiveTabId === 'telescopicTab') {
           activeTab = 'tele';
+        } else if (currentActiveTabId === 'sermonTab') {
+          activeTab = 'sermon';
         } else {
           activeTab = 'micro';
         }
@@ -8310,6 +8589,12 @@ function openRestoreModal() {
         ed = document.getElementById('teleJournalEditor');
         text = document.getElementById('teleJournalText')?.value || '';
         studyTitle = 'Telescopic Study — ' + (document.getElementById('teleBook')?.value || 'Whole-Book Synthesis');
+      } else if (activeTab === 'sermon') {
+        ed = document.getElementById('sermonJournalEditor');
+        text = document.getElementById('sermonJournalText')?.value || '';
+        const sTitle = (document.getElementById('sermonTitle')?.value || '').trim();
+        const sSpeaker = (document.getElementById('sermonSpeaker')?.value || '').trim();
+        studyTitle = 'Sermon Notes' + (sTitle ? ' — ' + sTitle : '') + (sSpeaker ? ' (' + sSpeaker + ')' : '');
       } else {
         ed = document.getElementById('journalEditor');
         text = document.getElementById('journalText')?.value || '';
@@ -8365,7 +8650,7 @@ function openRestoreModal() {
       const tabsBar = document.getElementById('fullSheetTabsBar');
       if (tabsBar) tabsBar.style.display = '';
       currentFullSheetTab = tab;
-      ['micro', 'topical', 'tele'].forEach(t => {
+      ['micro', 'topical', 'tele', 'sermon'].forEach(t => {
         const btn = document.getElementById('fullSheetTab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (btn) btn.classList.toggle('active', t === tab);
       });
@@ -8397,6 +8682,7 @@ function openRestoreModal() {
       if (!tabToOpen) {
         if (currentActiveTabId === 'topicalTab') tabToOpen = 'topical';
         else if (currentActiveTabId === 'telescopicTab') tabToOpen = 'tele';
+        else if (currentActiveTabId === 'sermonTab') tabToOpen = 'sermon';
         else tabToOpen = 'micro';
       }
       switchFullSheetTab(tabToOpen);
@@ -8603,6 +8889,9 @@ function closeModal() {
       } else if (ctx && ctx.type === 'tele') {
         const book = (document.getElementById('teleBook')?.value || 'Book').trim();
         filename = "Telescopic_Study_" + book.replace(/[\s:]+/g, '_') + ".md";
+      } else if (ctx && ctx.type === 'sermon') {
+        const sermonName = (document.getElementById('sermonTitle')?.value || 'Message').trim();
+        filename = "Sermon_Notes_" + sermonName.replace(/[\s:/\\]+/g, '_') + ".md";
       }
       const blob = new Blob([val], { type: 'text/markdown' });
       const url = URL.createObjectURL(blob);
@@ -8692,6 +8981,8 @@ function closeModal() {
         saveTopicalToArchive();
       } else if (currentActiveTabId === 'telescopicTab') {
         saveTeleToArchive();
+      } else if (currentActiveTabId === 'sermonTab') {
+        saveSermonToArchive();
       } else {
         saveToArchive();
       }
@@ -8700,13 +8991,14 @@ function closeModal() {
     const ARCHIVE_CATEGORIES = [
       { type: 'micro', label: 'Microscopic Study', shortLabel: 'Microscopic', icon: '🔬', emptyHint: 'No archived Microscopic studies yet.' },
       { type: 'topical', label: 'Topical Study', shortLabel: 'Topical', icon: '🏷️', emptyHint: 'No archived Topical studies yet.' },
-      { type: 'tele', label: 'Telescopic Study', shortLabel: 'Telescopic', icon: '📜', emptyHint: 'No archived Telescopic studies yet.' }
+      { type: 'tele', label: 'Telescopic Study', shortLabel: 'Telescopic', icon: '📜', emptyHint: 'No archived Telescopic studies yet.' },
+      { type: 'sermon', label: 'Sermon & Message Notes', shortLabel: 'Sermons', icon: '🎙️', emptyHint: 'No archived Sermon notes yet.' }
     ];
     let archiveCategoryFilter = 'all';
-    const archiveCollapsedGroups = { micro: false, topical: false, tele: false };
+    const archiveCollapsedGroups = { micro: false, topical: false, tele: false, sermon: false };
 
     function setArchiveCategoryFilter(type) {
-      archiveCategoryFilter = (type === 'micro' || type === 'topical' || type === 'tele') ? type : 'all';
+      archiveCategoryFilter = (type === 'micro' || type === 'topical' || type === 'tele' || type === 'sermon') ? type : 'all';
       if (archiveCategoryFilter !== 'all') {
         archiveCollapsedGroups[archiveCategoryFilter] = false;
       }
@@ -8763,7 +9055,7 @@ function closeModal() {
         return;
       }
 
-      const grouped = { micro: [], topical: [], tele: [] };
+      const grouped = { micro: [], topical: [], tele: [], sermon: [] };
       archive.forEach(item => {
         const meta = getArchiveEntryMeta(item);
         const bucket = grouped[meta.type] ? meta.type : 'micro';
@@ -8878,6 +9170,15 @@ function closeModal() {
         setActiveArchiveForType('tele', found.id);
         switchMainTab('telescopicTab', document.getElementById('navTele'));
         showToast("Opened archived Telescopic note — click Update Archive when done");
+      } else if (meta.type === 'sermon') {
+        const area = document.getElementById('sermonJournalText');
+        const editor = document.getElementById('sermonJournalEditor');
+        if (area) area.value = found.content;
+        if (editor) editor.innerHTML = parseMarkdown(found.content);
+        localStorage.setItem(SERMON_DRAFT_KEY, found.content);
+        setActiveArchiveForType('sermon', found.id);
+        switchMainTab('sermonTab', document.getElementById('navSermon'));
+        showToast("Opened archived Sermon note — click Update Archive when done");
       } else {
         const area = document.getElementById('journalText');
         const editor = document.getElementById('journalEditor');
@@ -8900,7 +9201,7 @@ function closeModal() {
       let archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
       archive = archive.filter(i => i && Number(i.id) !== Number(id));
       localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
-      ['micro', 'topical', 'tele'].forEach(t => {
+      ['micro', 'topical', 'tele', 'sermon'].forEach(t => {
         if (Number(activeArchiveByType[t]) === Number(id)) activeArchiveByType[t] = null;
       });
       persistActiveArchiveState();
@@ -8913,7 +9214,7 @@ function closeModal() {
     function clearArchive() {
       if (confirm("Are you sure you want to clear all archived reflections?")) {
         localStorage.setItem(ARCHIVE_KEY, JSON.stringify([]));
-        activeArchiveByType = { micro: null, topical: null, tele: null };
+        activeArchiveByType = { micro: null, topical: null, tele: null, sermon: null };
         persistActiveArchiveState();
         renderArchive();
         syncActiveArchiveUi();
@@ -8940,6 +9241,14 @@ function closeModal() {
           area: document.getElementById('teleJournalText'),
           key: TELE_DRAFT_KEY,
           name: 'Telescopic Notes'
+        };
+      } else if (currentActiveTabId === 'sermonTab') {
+        return {
+          type: 'sermon',
+          editor: document.getElementById('sermonJournalEditor'),
+          area: document.getElementById('sermonJournalText'),
+          key: SERMON_DRAFT_KEY,
+          name: 'Sermon Notes'
         };
       } else {
         return {
@@ -8977,6 +9286,7 @@ function closeModal() {
       microTab: 'navMicro',
       topicalTab: 'navTopical',
       telescopicTab: 'navTele',
+      sermonTab: 'navSermon',
       archiveTab: 'navArchive'
     };
 
@@ -9993,6 +10303,26 @@ function closeModal() {
         }
       } catch (e) {}
 
+      // Restore saved Sermon fields
+      try {
+        const savedSermonFields = JSON.parse(localStorage.getItem(SERMON_FIELDS_KEY) || 'null');
+        const sTitle = document.getElementById('sermonTitle');
+        const sSpeaker = document.getElementById('sermonSpeaker');
+        const sDate = document.getElementById('sermonDate');
+        const sTextRef = document.getElementById('sermonTextRef');
+        const sTakeaway = document.getElementById('sermonTakeaway');
+        if (savedSermonFields && typeof savedSermonFields === 'object') {
+          if (typeof savedSermonFields.title === 'string' && sTitle) sTitle.value = savedSermonFields.title;
+          if (typeof savedSermonFields.speaker === 'string' && sSpeaker) sSpeaker.value = savedSermonFields.speaker;
+          if (typeof savedSermonFields.date === 'string' && sDate) sDate.value = savedSermonFields.date;
+          if (typeof savedSermonFields.textRef === 'string' && sTextRef) sTextRef.value = savedSermonFields.textRef;
+          if (typeof savedSermonFields.takeaway === 'string' && sTakeaway) sTakeaway.value = savedSermonFields.takeaway;
+        }
+        if (sDate && !sDate.value.trim()) {
+          sDate.value = getTodayQuietTimeDate();
+        }
+      } catch (e) {}
+
       const activeTopic = (document.getElementById('topicalTopic')?.value || '').trim();
       const reloaded = isPageReload();
       let separateDateRefreshed = false;
@@ -10039,6 +10369,27 @@ function closeModal() {
         }
         teleArea.value = teleText;
         if (teleEditor) teleEditor.innerHTML = parseMarkdown(teleText);
+      }
+
+      // Sermon Draft Init
+      const sermonArea = document.getElementById('sermonJournalText');
+      const sermonEditor = document.getElementById('sermonJournalEditor');
+      if (sermonArea) {
+        const savedSermon = localStorage.getItem(SERMON_DRAFT_KEY);
+        let sermonText = savedSermon;
+        if (sermonText === null || !sermonText.trim()) {
+          sermonText = getDefaultSermonTemplate();
+          localStorage.setItem(SERMON_DRAFT_KEY, sermonText);
+        } else {
+          const refreshedSermon = refreshJournalHeadingDate(sermonText, { forceOnAnyHeading: reloaded });
+          if (refreshedSermon !== sermonText) {
+            sermonText = refreshedSermon;
+            localStorage.setItem(SERMON_DRAFT_KEY, sermonText);
+            separateDateRefreshed = true;
+          }
+        }
+        sermonArea.value = sermonText;
+        if (sermonEditor) sermonEditor.innerHTML = parseMarkdown(sermonText);
       }
 
       if (separateDateRefreshed && typeof debounceCloudSync === 'function') {
@@ -10273,10 +10624,220 @@ function closeModal() {
       if (typeof pushToCloud === 'function') pushToCloud();
     }
 
+    // Sermon / Message Notes Actions
+    function getDefaultSermonTemplate() {
+      return "# Sermon Notes — " + getTodayQuietTimeDate() + "\n\n";
+    }
+
+    function onSermonFieldInput() {
+      const payload = {
+        title: document.getElementById('sermonTitle')?.value || '',
+        speaker: document.getElementById('sermonSpeaker')?.value || '',
+        date: document.getElementById('sermonDate')?.value || '',
+        textRef: document.getElementById('sermonTextRef')?.value || '',
+        takeaway: document.getElementById('sermonTakeaway')?.value || ''
+      };
+      try {
+        localStorage.setItem(SERMON_FIELDS_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      if (typeof debounceCloudSync === 'function') debounceCloudSync();
+    }
+
+    function appendSermonJournal(text) {
+      insertIntoActiveNote(text);
+    }
+
+    function loadSermonMainPassage() {
+      const raw = (document.getElementById('sermonTextRef')?.value || '').trim();
+      if (!raw) {
+        showToast("Enter a main scripture reference first (e.g. Hebrews 11:1-6)");
+        return;
+      }
+      const ref = /\d/.test(raw) ? raw : (raw + ' 1:1-5');
+      const vInput = document.getElementById('verseInput');
+      if (vInput) vInput.value = ref;
+      onVerseInput(ref, true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function sermonQuickLookupVerse(insertAfter = false) {
+      const input = document.getElementById('sermonQuickVerseInput');
+      const raw = (input?.value || '').trim();
+      if (!raw) {
+        showToast("Type a cited scripture first (e.g. Isaiah 40:31)");
+        if (input) input.focus();
+        return;
+      }
+      const ref = /\d/.test(raw) ? raw : (raw + ' 1:1');
+      const vInput = document.getElementById('verseInput');
+      if (vInput) vInput.value = ref;
+      onVerseInput(ref, true, insertAfter ? (loaded) => {
+        if (!loaded || !loaded.reference || !loaded.text) return;
+        const ver = loaded.version ? ' (' + loaded.version.toUpperCase() + ')' : '';
+        const quote = '\n**' + loaded.reference + ver + '** — "' + loaded.text.trim() + '"\n';
+        appendSermonJournal(quote);
+        if (input) input.value = '';
+        if (typeof renderQuickPassages === 'function') renderQuickPassages();
+        showToast("Inserted " + loaded.reference + " into Sermon Notes");
+      } : null);
+      if (!insertAfter) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function insertSermonHeader() {
+      const title = (document.getElementById('sermonTitle')?.value || '').trim();
+      const speaker = (document.getElementById('sermonSpeaker')?.value || '').trim();
+      const dateVal = (document.getElementById('sermonDate')?.value || '').trim();
+      const textRef = (document.getElementById('sermonTextRef')?.value || '').trim();
+      if (!title && !speaker && !textRef) {
+        showToast("Enter at least a message title, preacher, or scripture text first");
+        return;
+      }
+      let lines = [];
+      lines.push("## Message: " + (title || "Sermon Notes"));
+      if (speaker) lines.push("- **Preacher:** " + speaker);
+      if (dateVal) lines.push("- **Date / Service:** " + dateVal);
+      if (textRef) lines.push("- **Main Text:** " + textRef);
+      appendSermonJournal("\n" + lines.join("\n") + "\n");
+      showToast("Added message header to Sermon Notes");
+    }
+
+    function insertSermonBeat(kind) {
+      const currentMd = readDraftForSync('sermonJournalEditor', 'sermonJournalText', SERMON_DRAFT_KEY);
+      if (kind === 'point') {
+        const matches = Array.from(currentMd.matchAll(/^###\s*Point\s+(\d+)\b/gim));
+        const maxNum = matches.reduce((acc, m) => Math.max(acc, parseInt(m[1], 10) || 0), 0);
+        const nextNum = maxNum + 1;
+        appendSermonJournal("\n### Point " + nextNum + ": ");
+        showToast("Inserted Point " + nextNum + " heading");
+      } else if (kind === 'quote') {
+        appendSermonJournal("\n> \"Key quote from the message...\"");
+        showToast("Inserted quote block");
+      } else if (kind === 'application') {
+        appendSermonJournal("\n### Personal Application");
+        showToast("Inserted Personal Application section");
+      } else if (kind === 'prayer') {
+        appendSermonJournal("\n### 🙏 Prayer Response");
+        showToast("Inserted Prayer Response section");
+      }
+    }
+
+    function insertSermonTakeaway() {
+      const takeaway = (document.getElementById('sermonTakeaway')?.value || '').trim();
+      if (!takeaway) {
+        showToast("Write a takeaway or action step first");
+        const ta = document.getElementById('sermonTakeaway');
+        if (ta) ta.focus();
+        return;
+      }
+      appendSermonJournal("\n### Key Takeaway & Action Step\n- " + takeaway + "\n");
+      showToast("Added takeaway to Sermon Notes");
+    }
+
+    function insertCurrentScriptureToSermon() {
+      if (!currentScripture || !currentScripture.reference || !currentScripture.text) {
+        showToast("No scripture loaded to insert");
+        return;
+      }
+      const selected = getSelectedVerses();
+      if (selected.length > 0) {
+        const quote = formatVersesForNotes(selected);
+        appendSermonJournal(quote);
+        if (typeof renderQuickPassages === 'function') renderQuickPassages();
+        showToast("Inserted " + formatSelectedVersesRef(selected) + " into Sermon Notes");
+        return;
+      }
+      const quote = "\n**" + currentScripture.reference + (currentScripture.version ? " (" + currentScripture.version.toUpperCase() + ")" : "") + "** — \"" + currentScripture.text.trim() + "\"\n";
+      appendSermonJournal(quote);
+      showToast("Scripture added to Sermon Notes");
+    }
+
+    function resetSermonStudy() {
+      if (confirm("Reset Sermon notes, message details, and selected passage to default?")) {
+        const sTitle = document.getElementById('sermonTitle');
+        const sSpeaker = document.getElementById('sermonSpeaker');
+        const sDate = document.getElementById('sermonDate');
+        const sTextRef = document.getElementById('sermonTextRef');
+        const sQuick = document.getElementById('sermonQuickVerseInput');
+        const sTakeaway = document.getElementById('sermonTakeaway');
+        if (sTitle) sTitle.value = '';
+        if (sSpeaker) sSpeaker.value = '';
+        if (sDate) sDate.value = getTodayQuietTimeDate();
+        if (sTextRef) sTextRef.value = '';
+        if (sQuick) sQuick.value = '';
+        if (sTakeaway) sTakeaway.value = '';
+        localStorage.removeItem(SERMON_FIELDS_KEY);
+        const tpl = getDefaultSermonTemplate();
+        const area = document.getElementById('sermonJournalText');
+        const editor = document.getElementById('sermonJournalEditor');
+        if (area) area.value = tpl;
+        if (editor) editor.innerHTML = parseMarkdown(tpl);
+        localStorage.setItem(SERMON_DRAFT_KEY, tpl);
+        resetSelectedPassageToDefault();
+        detachActiveArchive('sermon', true);
+        if (typeof renderQuickPassages === 'function') renderQuickPassages();
+        if (typeof arrangeModeByType !== 'undefined' && arrangeModeByType.sermon) setArrangeMode('sermon', false);
+        localStorage.setItem(SYNC_TIME_STORAGE, String(Date.now()));
+        clearTimeout(debounceCloudTimer);
+        if (cloudSyncId && typeof pushToCloud === 'function') pushToCloud(false);
+        showToast("Reset Sermon notes & message details to default");
+      }
+    }
+
+    function saveSermonToArchive(forceNew = false) {
+      const val = readDraftForSync('sermonJournalEditor', 'sermonJournalText', SERMON_DRAFT_KEY).trim();
+      if (!val) return;
+      const msgHeadingMatch = val.match(/^#{1,2}\s*Message:\s*(.+)$/im);
+      const titleFromNote = msgHeadingMatch && msgHeadingMatch[1] ? msgHeadingMatch[1].trim() : '';
+      const titleInputVal = (document.getElementById('sermonTitle')?.value || '').trim();
+      const speakerInputVal = (document.getElementById('sermonSpeaker')?.value || '').trim();
+      const baseTitle = titleInputVal || titleFromNote || 'Sermon Notes';
+      const formattedRef = "🎙️ Sermon: " + baseTitle + (speakerInputVal && !baseTitle.toLowerCase().includes(speakerInputVal.toLowerCase()) ? (" — " + speakerInputVal) : "");
+      const archive = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+      const activeId = !forceNew ? activeArchiveByType.sermon : null;
+      const existingIdx = activeId ? archive.findIndex(i => i && Number(i.id) === Number(activeId)) : -1;
+
+      if (existingIdx !== -1) {
+        const existing = archive[existingIdx];
+        archive[existingIdx] = {
+          ...existing,
+          studyType: 'sermon',
+          ref: (titleInputVal || titleFromNote) ? formattedRef : (existing.ref || formattedRef),
+          content: val,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+        renderArchive();
+        syncActiveArchiveUi();
+        showToast("Updated archived Sermon note: " + getArchiveEntryMeta(archive[existingIdx]).displayRef);
+        if (typeof pushToCloud === 'function') pushToCloud();
+        return;
+      }
+
+      const newEntry = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        studyType: 'sermon',
+        ref: formattedRef,
+        content: val
+      };
+      archive.unshift(newEntry);
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      if (forceNew) {
+        activeArchiveByType.sermon = newEntry.id;
+        persistActiveArchiveState();
+      }
+      renderArchive();
+      syncActiveArchiveUi();
+      showToast(forceNew ? "Saved as a new archived Sermon note" : "Sermon note saved to archive");
+      if (typeof pushToCloud === 'function') pushToCloud();
+    }
+
     // ==========================================
     // NOTE BLOCK ARRANGER (DRAG & REORDER MODE)
     // ==========================================
-    const arrangeModeByType = { micro: false, topical: false, tele: false };
+    const arrangeModeByType = { micro: false, topical: false, tele: false, sermon: false };
     let draggedBlockInfo = null;
 
     function getNoteElementsByType(type) {
@@ -10300,6 +10861,16 @@ function closeModal() {
           key: TELE_DRAFT_KEY
         };
       }
+      if (type === 'sermon') {
+        return {
+          type: 'sermon',
+          tabId: 'sermonTab',
+          editor: document.getElementById('sermonJournalEditor'),
+          arrange: document.getElementById('sermonJournalArrange'),
+          area: document.getElementById('sermonJournalText'),
+          key: SERMON_DRAFT_KEY
+        };
+      }
       return {
         type: 'micro',
         tabId: 'microTab',
@@ -10315,6 +10886,8 @@ function closeModal() {
       if (/^#\s+/.test(firstLine)) return 'Title';
       if (/^#{2,3}\s+.*(?:prayer|🙏)/i.test(firstLine)) return 'Prayer';
       if (/^#{2,3}\s+.*(?:word study|definition)/i.test(firstLine)) return 'Word Study';
+      if (/^#{2,3}\s+Message:/i.test(firstLine)) return 'Message';
+      if (/^#{2,3}\s+Point\s+\d+/i.test(firstLine)) return 'Point';
       if (/^#{2,3}\s+/.test(firstLine)) return 'Section';
       if (/^(?:>\s*)?\*\*[^*\n]+\([^()\n]{2,20}\)\*\*/.test(firstLine)) return 'Scripture';
       if (/^---+$/.test(firstLine)) return 'Divider';
@@ -10409,7 +10982,7 @@ function closeModal() {
     function syncArrangeToolbarButtons() {
       const ctx = getActiveNoteContext();
       const activeType = ctx ? ctx.type : 'micro';
-      ['micro', 'topical', 'tele'].forEach(t => {
+      ['micro', 'topical', 'tele', 'sermon'].forEach(t => {
         const els = getNoteElementsByType(t);
         const tabEl = document.getElementById(els.tabId);
         if (!tabEl) return;
@@ -10625,7 +11198,7 @@ function closeModal() {
     }
 
     function exitAllArrangeModes() {
-      ['micro', 'topical', 'tele'].forEach(t => {
+      ['micro', 'topical', 'tele', 'sermon'].forEach(t => {
         if (arrangeModeByType[t]) setArrangeMode(t, false);
       });
     }
